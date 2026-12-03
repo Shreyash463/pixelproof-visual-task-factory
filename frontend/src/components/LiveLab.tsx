@@ -1,0 +1,283 @@
+import React, { useState } from "react";
+import { CheckCircle2, Sparkles, Wand2, XCircle } from "lucide-react";
+import { ApiError, apiClient } from "../api/client";
+import type { EvaluateOneResponse, GenerateTaskResponse, MetaResponse } from "../types/api";
+import { LabButton } from "./InteractiveEffects";
+
+interface LiveLabProps {
+  meta: MetaResponse | null;
+}
+
+export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
+  const [chartType, setChartType] = useState("");
+  const [questionType, setQuestionType] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+  const [seedInput, setSeedInput] = useState("202699");
+
+  const [generated, setGenerated] = useState<GenerateTaskResponse | null>(null);
+  const [genLoading, setGenLoading] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
+
+  const [evalRes, setEvalRes] = useState<EvaluateOneResponse | null>(null);
+  const [evalLoading, setEvalLoading] = useState(false);
+  const [evalError, setEvalError] = useState<string | null>(null);
+
+  const handleGenerate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setGenLoading(true);
+    setGenError(null);
+    setEvalRes(null);
+    setEvalError(null);
+
+    const parsedSeed = Number.parseInt(seedInput.trim(), 10);
+    try {
+      const res = await apiClient.generateTask({
+        seed: Number.isFinite(parsedSeed) && parsedSeed > 0 ? parsedSeed : undefined,
+        chart_type: chartType || undefined,
+        question_type: questionType || undefined,
+        difficulty: difficulty || undefined,
+      });
+      setGenerated(res);
+    } catch (err: unknown) {
+      setGenError(err instanceof Error ? err.message : "Failed to generate verified task.");
+    } finally {
+      setGenLoading(false);
+    }
+  };
+
+  const handleEvaluateLive = async () => {
+    if (!generated) return;
+    setEvalLoading(true);
+    setEvalError(null);
+    try {
+      const res = await apiClient.evaluateOne(generated.task.task_id);
+      setEvalRes(res);
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 429) {
+        setEvalError(`Quota guard active (429): ${err.message}`);
+      } else {
+        setEvalError(err instanceof Error ? err.message : "Live evaluation failed.");
+      }
+    } finally {
+      setEvalLoading(false);
+    }
+  };
+
+  const task = generated?.task;
+
+  return (
+    <section
+      id="lab"
+      className="border-y border-lab-border/70 bg-lab-surface/60 py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-lab-orangeBright">
+              Interactive Generator &amp; Verifier
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+              Live Lab
+            </h2>
+          </div>
+          {meta && (
+            <span className="font-mono text-xs text-lab-muted">
+              Daily live eval cap remaining:{" "}
+              <strong className="text-white">
+                {evalRes ? evalRes.remaining_daily_quota : meta.live_eval_remaining}
+              </strong>
+            </span>
+          )}
+        </div>
+
+        <form
+          onSubmit={handleGenerate}
+          className="mt-6 grid gap-3 rounded-2xl border border-lab-border bg-lab-card p-4 sm:grid-cols-2 lg:grid-cols-5 items-end"
+        >
+          <div>
+            <label htmlFor="lab-chart" className="block text-xs font-medium text-lab-muted mb-1">
+              Chart Type
+            </label>
+            <select
+              id="lab-chart"
+              value={chartType}
+              onChange={(e) => setChartType(e.target.value)}
+              className="w-full rounded-lg border border-lab-border bg-lab-bg px-3 py-2 text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-blueBright"
+            >
+              <option value="">Auto (random)</option>
+              {(meta?.chart_types ?? []).map((ct) => (
+                <option key={ct} value={ct}>
+                  {ct}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="lab-question" className="block text-xs font-medium text-lab-muted mb-1">
+              Question Type
+            </label>
+            <select
+              id="lab-question"
+              value={questionType}
+              onChange={(e) => setQuestionType(e.target.value)}
+              className="w-full rounded-lg border border-lab-border bg-lab-bg px-3 py-2 text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-blueBright"
+            >
+              <option value="">Auto (compatible)</option>
+              {(meta?.question_types ?? []).map((qt) => (
+                <option key={qt} value={qt}>
+                  {qt}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="lab-difficulty" className="block text-xs font-medium text-lab-muted mb-1">
+              Difficulty
+            </label>
+            <select
+              id="lab-difficulty"
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value)}
+              className="w-full rounded-lg border border-lab-border bg-lab-bg px-3 py-2 text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-blueBright"
+            >
+              <option value="">Auto</option>
+              {(meta?.difficulties ?? []).map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="lab-seed" className="block text-xs font-medium text-lab-muted mb-1">
+              Seed
+            </label>
+            <input
+              id="lab-seed"
+              type="number"
+              min={1}
+              max={2147483647}
+              value={seedInput}
+              onChange={(e) => setSeedInput(e.target.value)}
+              className="w-full rounded-lg border border-lab-border bg-lab-bg px-3 py-2 font-mono text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-blueBright"
+            />
+          </div>
+
+          <LabButton type="submit" variant="primary" disabled={genLoading}>
+            <Wand2 className="h-4 w-4" aria-hidden="true" />
+            {genLoading ? "Synthesizing…" : "Generate & Verify"}
+          </LabButton>
+        </form>
+
+        {genError && (
+          <div className="mt-4 rounded-xl border border-lab-orange/40 bg-lab-card p-4 text-sm text-lab-orangeBright">
+            {genError}
+          </div>
+        )}
+
+        {task && generated && (
+          <div className="mt-6 grid gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7 rounded-2xl border border-lab-border bg-lab-card p-4">
+              <img
+                src={generated.image_url}
+                alt={task.alt_text}
+                width={1000}
+                height={640}
+                className="w-full h-auto rounded-xl bg-white"
+              />
+            </div>
+
+            <div className="lg:col-span-5 space-y-4">
+              <div className="rounded-2xl border border-lab-border bg-lab-card p-5 space-y-3">
+                <div className="flex items-center justify-between font-mono text-xs">
+                  <span className="text-lab-blueBright">{task.task_id}</span>
+                  <span className="text-emerald-300">{task.verification.verification_tier}</span>
+                </div>
+                <p className="text-base font-medium text-white">{task.question}</p>
+                {task.choices.length > 0 && (
+                  <ul className="space-y-1 font-mono text-xs text-lab-muted">
+                    {task.choices.map((c) => (
+                      <li key={c.label}>
+                        <strong className="text-white">{c.label}.</strong> {c.text}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="rounded-xl bg-lab-bg border border-lab-border p-3 text-xs">
+                  <div className="font-mono text-emerald-300">
+                    Reference: {String(task.reference_answer)}
+                    {task.tolerance !== null ? ` (±${task.tolerance})` : ""}
+                  </div>
+                  <p className="mt-1 text-lab-muted">{task.rationale}</p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-lab-border bg-lab-card p-5 space-y-2.5">
+                <div className="font-mono text-xs font-semibold text-white">
+                  Live Verification Checklist
+                </div>
+                {(
+                  [
+                    ["render_fidelity", task.verification.render_fidelity],
+                    ["answer_recomputed", task.verification.answer_recomputed],
+                    ["differential_check", task.verification.differential_check],
+                    ["uniqueness_and_margin", task.verification.uniqueness_and_margin],
+                  ] as const
+                ).map(([name, chk]) => (
+                  <div key={name} className="flex items-start gap-2 text-xs">
+                    {chk.passed ? (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="h-4 w-4 text-lab-orangeBright shrink-0 mt-0.5" />
+                    )}
+                    <div>
+                      <div className="font-mono text-white">{name}</div>
+                      <div className="text-lab-muted">{chk.detail}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-2xl border border-lab-border bg-lab-card p-5 space-y-3" aria-live="polite">
+                <LabButton
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  disabled={evalLoading}
+                  onClick={handleEvaluateLive}
+                >
+                  <Sparkles className="h-4 w-4 text-lab-orangeBright" aria-hidden="true" />
+                  {evalLoading ? "Querying Gemini…" : "Ask Gemini live"}
+                </LabButton>
+
+                {evalError && <p className="text-xs text-lab-orangeBright">{evalError}</p>}
+
+                {evalRes && (
+                  <div className="rounded-xl border border-lab-border bg-lab-bg p-3.5 text-xs space-y-1.5 font-mono">
+                    <div className="flex items-center justify-between">
+                      <span className="text-lab-blueBright">
+                        {evalRes.model} ({evalRes.source})
+                      </span>
+                      <span className={evalRes.is_correct ? "text-emerald-300" : "text-lab-orangeBright"}>
+                        {evalRes.is_correct ? "CORRECT" : "INCORRECT"}
+                      </span>
+                    </div>
+                    <div className="text-white">
+                      Model: {String(evalRes.parsed_answer ?? "parse_failed")} | Ref:{" "}
+                      {String(evalRes.reference_answer)}
+                    </div>
+                    <div className="text-lab-muted">Latency: {evalRes.latency_ms.toFixed(0)} ms</div>
+                    {evalRes.note && <div className="text-lab-orangeBright">{evalRes.note}</div>}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
