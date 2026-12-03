@@ -1,0 +1,169 @@
+"""Tests for scoring, parsing edge cases, rate limiting, resumable runner, and stats."""
+
+from __future__ import annotations
+
+import json
+
+from pixelproof.constants import AnswerType, ChartType, Difficulty, QuestionType
+from pixelproof.evaluation.adapters.mock import MockAdapter
+from pixelproof.evaluation.ratelimit import (
+    TokenBucketLimiter,
+    call_with_retry,
+    is_daily_quota_error,
+    parse_retry_after_seconds,
+)
+from pixelproof.evaluation.runner import run_evaluation_pipeline, run_model_on_tasks
+from pixelproof.evaluation.scoring import parse_and_score
+from pixelproof.evaluation.stats import generate_summary_and_report, wilson_ci
+from pixelproof.validation.pipeline import build_and_verify_single_task
+
+
+def test_scoring_parsing_edge_cases() -> None:
+    num_task, _ = build_and_verify_single_task(30001, ChartType.BAR, QuestionType.VALUE_LOOKUP, Difficulty.EASY)
+    # Force a clean numeric task
+    num_task = num_task.model_copy(update={"answer_type": AnswerType.NUMERIC, "reference_answer": 120.0, "tolerance": 5.0})
+
+    ok_fenced = parse_and_score('```json\n{"answer": "123.5", "brief_reason": "bar height"}\n```', num_task)
+    assert not ok_fenced.parse_failed
+    assert ok_fenced.is_correct
+
+    out_of_tol = parse_and_score('{"answer": 135}', num_task)
+    assert not out_of_tol.parse_failed
+    assert not out_of_tol.is_correct
+
+    bad_parse = parse_and_score("I cannot read the image", num_task)
+    assert bad_parse.parse_failed
+    assert not bad_parse.is_correct
+
+    bool_task = num_task.model_copy(update={"answer_type": AnswerType.BOOLEAN, "reference_answer": True})
+    assert parse_and_score('{"answer": true}', bool_task).is_correct
+    assert not parse_and_score("No, false", bool_task).is_correct
+
+    cat_task = num_task.model_copy(update={"answer_type": AnswerType.CATEGORICAL, "reference_answer": "Mumbai Metro"})
+    assert parse_and_score('{"answer": "mumbai metro"}', cat_task).is_correct
+    assert parse_and_score('The region is Mumbai Metro based on the bars.', cat_task).is_correct
+    assert parse_and_score("", cat_task).parse_failed
+
+    # Comma-formatted numeric and embedded JSON fallback
+    assert parse_and_score("The value is 1,23.5 INR Cr", num_task).is_correct
+    assert parse_and_score('Here is the result: {"answer": 121}', num_task).is_correct
+
+    # Multiple choice text fallback
+    from pixelproof.models import ChoiceOption
+    mc_task = num_task.model_copy(
+        update={
+            "answer_type": AnswerType.MULTIPLE_CHOICE,
+            "reference_answer": "B",
+            "choices": [
+                ChoiceOption(label="A", text="100"),
+                ChoiceOption(label="B", text="120"),
+                ChoiceOption(label="C", text="140"),
+                ChoiceOption(label="D", text="160"),
+            ],
+        }
+    )
+    assert parse_and_score('{"answer": "120"}', mc_task).parsed_answer == "B"
+    assert parse_and_score("Answer: B.", mc_task).is_correct
+
+
+def test_gemini_discovery_and_adapter_mocked(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from pixelproof.evaluation.adapters.gemini import GeminiAdapter, discover_models
+
+    fake_models = [
+        SimpleNamespace(name="models/gemini-2.5-flash", supported_actions=["generateContent"]),
+        SimpleNamespace(name="models/gemini-3.1-flash-lite", supported_actions=["generateContent"]),
+        SimpleNamespace(name="models/gemini-3.5-flash-lite", supported_actions=["generateContent"]),
+        SimpleNamespace(name="models/gemini-3.8-flash", supported_actions=["generateContent"]),
+        SimpleNamespace(name="models/gemini-3-pro-image", supported_actions=["generateContent"]),
+        SimpleNamespace(name="models/gemini-embedding-2", supported_actions=["embedContent"]),
+    ]
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.models = SimpleNamespace(
+                list=lambda: fake_models,
+                generate_content=lambda **kw: SimpleNamespace(text='{"answer": "A"}'),
+            )
+
+    monkeypatch.setattr("pixelproof.evaluation.adapters.gemini.genai.Client", FakeClient)
+    prim, sec = discover_models("fake-key")
+    assert prim == "gemini-3.5-flash-lite"
+    assert sec == "gemini-3.8-flash"
+    assert discover_models("fake-key", override=("custom-a", "custom-b")) == ("custom-a", "custom-b")
+
+    adapter = GeminiAdapter("fake-key", prim, rpm_limit=600)
+    resp = adapter.answer(b"png-bytes", "prompt")
+    assert resp.text == '{"answer": "A"}'
+    assert resp.error is None
+
+    # Quota error path
+    class QuotaFailClient:
+        def __init__(self, **kwargs):
+            def fail(**kw):
+                raise RuntimeError("429 GenerateRequestsPerDayPerProjectPerModel exhausted")
+
+            self.models = SimpleNamespace(list=list, generate_content=fail)
+
+    monkeypatch.setattr("pixelproof.evaluation.adapters.gemini.genai.Client", QuotaFailClient)
+    q_adapter = GeminiAdapter("fake-key", prim, rpm_limit=600)
+    q_resp = q_adapter.answer(None, "prompt")
+    assert q_resp.quota_exhausted
+    assert q_resp.error is not None
+
+
+def test_rate_limiter_and_retry_after() -> None:
+    sleeps: list[float] = []
+    limiter = TokenBucketLimiter(rpm=60)
+    limiter.acquire(sleep_fn=sleeps.append)
+    limiter.acquire(sleep_fn=sleeps.append)
+    assert any(s > 0 for s in sleeps)
+
+    assert parse_retry_after_seconds("429 RESOURCE_EXHAUSTED. Please retry in 14.5s.") == 14.5
+    assert is_daily_quota_error("GenerateRequestsPerDayPerProjectPerModel exceeded")
+    assert not is_daily_quota_error("Rate limit PerMinute exceeded")
+
+    attempts = {"n": 0}
+
+    def flaky() -> str:
+        attempts["n"] += 1
+        if attempts["n"] < 2:
+            raise RuntimeError("429 Too Many Requests. retry in 1s")
+        return "ok"
+
+    res = call_with_retry(flaky, limiter=TokenBucketLimiter(rpm=600), sleep_fn=lambda _: None)
+    assert res == "ok"
+    assert attempts["n"] == 2
+
+
+def test_resumable_runner_and_summary(small_dataset) -> None:
+    cfg, tasks, _ = small_dataset
+    adapter = MockAdapter("mock-test-model")
+
+    # Run first 5 tasks, then resume all 12 -> total JSONL lines must stay 12 (idempotent!)
+    recs1, ok1 = run_model_on_tasks(adapter, tasks[:5], cfg.images_dir, cfg.results_dir, mode="image")
+    assert ok1 and len(recs1) == 5
+
+    recs2, ok2 = run_model_on_tasks(adapter, tasks, cfg.images_dir, cfg.results_dir, mode="image")
+    assert ok2 and len(recs2) == 12
+
+    jsonl_lines = (cfg.results_dir / "mock-test-model.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(jsonl_lines) == 12
+
+    # Full mock pipeline + stats
+    meta = run_evaluation_pipeline(cfg, use_mock=True, secondary_limit=6)
+    assert meta["status"] == "complete"
+    summary = generate_summary_and_report(cfg)
+    assert summary["dataset"]["total_tasks"] == 12
+    assert "mock-flash-lite" in summary["models"]
+    assert "mock-flash" in summary["models"]
+    assert (cfg.results_dir / "summary.json").is_file()
+    assert (cfg.docs_dir / "RESULTS.md").is_file()
+
+    # Check Wilson CI bounds
+    lo, hi = wilson_ci(8, 10)
+    assert 0.4 < lo < 0.8 < hi <= 1.0
+    # Verify JSON is valid
+    loaded = json.loads(cfg.summary_json_path.read_text(encoding="utf-8"))
+    assert loaded["text_only_control"]["covered"] == 12
