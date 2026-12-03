@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: pixelproof-visual-task-factory
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: EVAL_MODELS
+        sync: false
+      - key: LIVE_EVAL_DAILY_CAP
+        value: "30"
+      - key: ALLOWED_ORIGINS
+        sync: false
