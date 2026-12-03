@@ -1,0 +1,33 @@
+# Secrets and env files (never commit!)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Ephemeral / OS
+data/tmp/
+data/cache/
+.DS_Store
+Thumbs.db
+*.log
