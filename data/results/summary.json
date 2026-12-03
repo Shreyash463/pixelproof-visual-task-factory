@@ -1,0 +1,750 @@
+{
+  "dataset_version": "1.0.0",
+  "prompt_version": "v1.0",
+  "generated_at_utc": "2026-12-03T17:42:01.165635+00:00",
+  "evaluation_status": "partial",
+  "dataset": {
+    "total_tasks": 216,
+    "tasks_with_challenges": 167,
+    "challenge_ratio": 0.7731,
+    "by_chart_type": {
+      "bar": 43,
+      "grouped_bar": 37,
+      "stacked_bar": 30,
+      "line": 44,
+      "pie_donut": 30,
+      "scatter": 32
+    },
+    "by_question_type": {
+      "value_lookup": 31,
+      "comparison": 32,
+      "argmax_argmin": 33,
+      "rank_k": 18,
+      "difference": 23,
+      "ratio_or_percent_change": 11,
+      "sum_or_total": 23,
+      "trend_direction": 15,
+      "largest_change_between_periods": 7,
+      "count_above_threshold": 17,
+      "share_of_total": 6
+    },
+    "by_difficulty": {
+      "easy": 37,
+      "medium": 81,
+      "hard": 98
+    },
+    "by_challenge": {
+      "no_data_labels": 41,
+      "truncated_y_axis": 21,
+      "dual_axis": 6,
+      "log_scale": 8,
+      "dense_categories": 29,
+      "similar_colors": 32,
+      "legend_far_from_data": 33,
+      "rotated_labels": 23,
+      "gridline_clutter": 30,
+      "overlapping_series": 19,
+      "low_res_or_jpeg_noise": 29,
+      "misleading_title": 37,
+      "reference_line_threshold": 36
+    }
+  },
+  "validation": {
+    "dataset_version": "1.0.0",
+    "total_attempted": 216,
+    "total_accepted": 216,
+    "total_dropped": 0,
+    "drop_rate": 0.0,
+    "pass_rates_by_check": {
+      "render_fidelity": 1.0,
+      "answer_recomputed": 1.0,
+      "differential_check": 1.0,
+      "uniqueness_and_margin": 1.0,
+      "all_deterministic": 1.0
+    },
+    "pass_rates_by_chart_type": {
+      "bar": {
+        "count": 43.0,
+        "render_fidelity": 1.0,
+        "answer_recomputed": 1.0,
+        "differential_check": 1.0,
+        "uniqueness_and_margin": 1.0,
+        "mean_pixel_error_ratio": 0.00241
+      },
+      "grouped_bar": {
+        "count": 37.0,
+        "render_fidelity": 1.0,
+        "answer_recomputed": 1.0,
+        "differential_check": 1.0,
+        "uniqueness_and_margin": 1.0,
+        "mean_pixel_error_ratio": 0.00223
+      },
+      "stacked_bar": {
+        "count": 30.0,
+        "render_fidelity": 1.0,
+        "answer_recomputed": 1.0,
+        "differential_check": 1.0,
+        "uniqueness_and_margin": 1.0,
+        "mean_pixel_error_ratio": 0.00462
+      },
+      "line": {
+        "count": 44.0,
+        "render_fidelity": 1.0,
+        "answer_recomputed": 1.0,
+        "differential_check": 1.0,
+        "uniqueness_and_margin": 1.0,
+        "mean_pixel_error_ratio": 0.00548
+      },
+      "pie_donut": {
+        "count": 30.0,
+        "render_fidelity": 1.0,
+        "answer_recomputed": 1.0,
+        "differential_check": 1.0,
+        "uniqueness_and_margin": 1.0,
+        "mean_pixel_error_ratio": 0.00223
+      },
+      "scatter": {
+        "count": 32.0,
+        "render_fidelity": 1.0,
+        "answer_recomputed": 1.0,
+        "differential_check": 1.0,
+        "uniqueness_and_margin": 1.0,
+        "mean_pixel_error_ratio": 0.00198
+      }
+    },
+    "mean_pixel_error_ratio": 0.00322,
+    "max_pixel_error_ratio": 0.01386,
+    "pixel_verified_count": 216,
+    "construction_verified_count": 0
+  },
+  "text_only_control": {
+    "covered": 216,
+    "total_tasks": 216,
+    "accuracy_ci": {
+      "correct": 46,
+      "total": 216,
+      "accuracy": 0.213,
+      "ci_low": 0.1636,
+      "ci_high": 0.2723,
+      "parse_failures": 22
+    },
+    "chance_baseline": {
+      "overall_chance": 0.11,
+      "mc_count": 65,
+      "boolean_count": 15,
+      "open_count": 136
+    },
+    "image_required_core_count": 170,
+    "solved_without_image_count": 46
+  },
+  "models": {
+    "gemini-3.5-flash-lite": {
+      "model": "gemini-3.5-flash-lite",
+      "role": "primary",
+      "coverage": 216,
+      "target_coverage": 216,
+      "total_dataset_tasks": 216,
+      "status": "complete",
+      "overall": {
+        "correct": 185,
+        "total": 216,
+        "accuracy": 0.8565,
+        "ci_low": 0.8035,
+        "ci_high": 0.897,
+        "parse_failures": 0
+      },
+      "image_required_core": {
+        "correct": 145,
+        "total": 170,
+        "accuracy": 0.8529,
+        "ci_low": 0.7919,
+        "ci_high": 0.8984,
+        "parse_failures": 0
+      },
+      "by_chart_type": {
+        "bar": {
+          "correct": 37,
+          "total": 43,
+          "accuracy": 0.8605,
+          "ci_low": 0.7274,
+          "ci_high": 0.9344,
+          "parse_failures": 0
+        },
+        "grouped_bar": {
+          "correct": 33,
+          "total": 37,
+          "accuracy": 0.8919,
+          "ci_low": 0.7529,
+          "ci_high": 0.9571,
+          "parse_failures": 0
+        },
+        "stacked_bar": {
+          "correct": 29,
+          "total": 30,
+          "accuracy": 0.9667,
+          "ci_low": 0.8333,
+          "ci_high": 0.9941,
+          "parse_failures": 0
+        },
+        "line": {
+          "correct": 36,
+          "total": 44,
+          "accuracy": 0.8182,
+          "ci_low": 0.6804,
+          "ci_high": 0.9049,
+          "parse_failures": 0
+        },
+        "pie_donut": {
+          "correct": 26,
+          "total": 30,
+          "accuracy": 0.8667,
+          "ci_low": 0.7032,
+          "ci_high": 0.9469,
+          "parse_failures": 0
+        },
+        "scatter": {
+          "correct": 24,
+          "total": 32,
+          "accuracy": 0.75,
+          "ci_low": 0.5789,
+          "ci_high": 0.8675,
+          "parse_failures": 0
+        }
+      },
+      "by_question_type": {
+        "value_lookup": {
+          "correct": 29,
+          "total": 31,
+          "accuracy": 0.9355,
+          "ci_low": 0.7928,
+          "ci_high": 0.9821,
+          "parse_failures": 0
+        },
+        "comparison": {
+          "correct": 31,
+          "total": 32,
+          "accuracy": 0.9688,
+          "ci_low": 0.8426,
+          "ci_high": 0.9945,
+          "parse_failures": 0
+        },
+        "argmax_argmin": {
+          "correct": 33,
+          "total": 33,
+          "accuracy": 1.0,
+          "ci_low": 0.8957,
+          "ci_high": 1.0,
+          "parse_failures": 0
+        },
+        "rank_k": {
+          "correct": 11,
+          "total": 18,
+          "accuracy": 0.6111,
+          "ci_low": 0.3862,
+          "ci_high": 0.7969,
+          "parse_failures": 0
+        },
+        "difference": {
+          "correct": 23,
+          "total": 23,
+          "accuracy": 1.0,
+          "ci_low": 0.8569,
+          "ci_high": 1.0,
+          "parse_failures": 0
+        },
+        "ratio_or_percent_change": {
+          "correct": 8,
+          "total": 11,
+          "accuracy": 0.7273,
+          "ci_low": 0.4344,
+          "ci_high": 0.9025,
+          "parse_failures": 0
+        },
+        "sum_or_total": {
+          "correct": 17,
+          "total": 23,
+          "accuracy": 0.7391,
+          "ci_low": 0.5353,
+          "ci_high": 0.8745,
+          "parse_failures": 0
+        },
+        "trend_direction": {
+          "correct": 13,
+          "total": 15,
+          "accuracy": 0.8667,
+          "ci_low": 0.6212,
+          "ci_high": 0.9626,
+          "parse_failures": 0
+        },
+        "largest_change_between_periods": {
+          "correct": 5,
+          "total": 7,
+          "accuracy": 0.7143,
+          "ci_low": 0.3589,
+          "ci_high": 0.9178,
+          "parse_failures": 0
+        },
+        "count_above_threshold": {
+          "correct": 11,
+          "total": 17,
+          "accuracy": 0.6471,
+          "ci_low": 0.413,
+          "ci_high": 0.8269,
+          "parse_failures": 0
+        },
+        "share_of_total": {
+          "correct": 4,
+          "total": 6,
+          "accuracy": 0.6667,
+          "ci_low": 0.3,
+          "ci_high": 0.9032,
+          "parse_failures": 0
+        }
+      },
+      "by_difficulty": {
+        "easy": {
+          "correct": 36,
+          "total": 37,
+          "accuracy": 0.973,
+          "ci_low": 0.8618,
+          "ci_high": 0.9952,
+          "parse_failures": 0
+        },
+        "medium": {
+          "correct": 68,
+          "total": 81,
+          "accuracy": 0.8395,
+          "ci_low": 0.7445,
+          "ci_high": 0.9037,
+          "parse_failures": 0
+        },
+        "hard": {
+          "correct": 81,
+          "total": 98,
+          "accuracy": 0.8265,
+          "ci_low": 0.7396,
+          "ci_high": 0.8888,
+          "parse_failures": 0
+        }
+      },
+      "challenge_penalties": [
+        {
+          "challenge": "reference_line_threshold",
+          "with_challenge": {
+            "correct": 27,
+            "total": 36,
+            "accuracy": 0.75,
+            "ci_low": 0.5893,
+            "ci_high": 0.8625,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 158,
+            "total": 180,
+            "accuracy": 0.8778,
+            "ci_low": 0.8219,
+            "ci_high": 0.9179,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": 12.78
+        },
+        {
+          "challenge": "no_data_labels",
+          "with_challenge": {
+            "correct": 34,
+            "total": 41,
+            "accuracy": 0.8293,
+            "ci_low": 0.6874,
+            "ci_high": 0.9147,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 151,
+            "total": 175,
+            "accuracy": 0.8629,
+            "ci_low": 0.804,
+            "ci_high": 0.9061,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": 3.36
+        },
+        {
+          "challenge": "dual_axis",
+          "with_challenge": {
+            "correct": 5,
+            "total": 6,
+            "accuracy": 0.8333,
+            "ci_low": 0.4365,
+            "ci_high": 0.9699,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 180,
+            "total": 210,
+            "accuracy": 0.8571,
+            "ci_low": 0.8034,
+            "ci_high": 0.8981,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": 2.38
+        },
+        {
+          "challenge": "misleading_title",
+          "with_challenge": {
+            "correct": 31,
+            "total": 37,
+            "accuracy": 0.8378,
+            "ci_low": 0.6886,
+            "ci_high": 0.9235,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 154,
+            "total": 179,
+            "accuracy": 0.8603,
+            "ci_low": 0.802,
+            "ci_high": 0.9036,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": 2.25
+        },
+        {
+          "challenge": "overlapping_series",
+          "with_challenge": {
+            "correct": 16,
+            "total": 19,
+            "accuracy": 0.8421,
+            "ci_low": 0.6243,
+            "ci_high": 0.9448,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 169,
+            "total": 197,
+            "accuracy": 0.8579,
+            "ci_low": 0.8022,
+            "ci_high": 0.8998,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": 1.58
+        },
+        {
+          "challenge": "similar_colors",
+          "with_challenge": {
+            "correct": 27,
+            "total": 32,
+            "accuracy": 0.8438,
+            "ci_low": 0.6825,
+            "ci_high": 0.9314,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 158,
+            "total": 184,
+            "accuracy": 0.8587,
+            "ci_low": 0.801,
+            "ci_high": 0.9017,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": 1.49
+        },
+        {
+          "challenge": "truncated_y_axis",
+          "with_challenge": {
+            "correct": 18,
+            "total": 21,
+            "accuracy": 0.8571,
+            "ci_low": 0.6536,
+            "ci_high": 0.9502,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 167,
+            "total": 195,
+            "accuracy": 0.8564,
+            "ci_low": 0.8003,
+            "ci_high": 0.8987,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": -0.07
+        },
+        {
+          "challenge": "dense_categories",
+          "with_challenge": {
+            "correct": 25,
+            "total": 29,
+            "accuracy": 0.8621,
+            "ci_low": 0.6944,
+            "ci_high": 0.945,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 160,
+            "total": 187,
+            "accuracy": 0.8556,
+            "ci_low": 0.7981,
+            "ci_high": 0.8988,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": -0.65
+        },
+        {
+          "challenge": "rotated_labels",
+          "with_challenge": {
+            "correct": 20,
+            "total": 23,
+            "accuracy": 0.8696,
+            "ci_low": 0.6787,
+            "ci_high": 0.9546,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 165,
+            "total": 193,
+            "accuracy": 0.8549,
+            "ci_low": 0.7983,
+            "ci_high": 0.8977,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": -1.47
+        },
+        {
+          "challenge": "gridline_clutter",
+          "with_challenge": {
+            "correct": 27,
+            "total": 30,
+            "accuracy": 0.9,
+            "ci_low": 0.7438,
+            "ci_high": 0.9654,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 158,
+            "total": 186,
+            "accuracy": 0.8495,
+            "ci_low": 0.791,
+            "ci_high": 0.8937,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": -5.05
+        },
+        {
+          "challenge": "legend_far_from_data",
+          "with_challenge": {
+            "correct": 30,
+            "total": 33,
+            "accuracy": 0.9091,
+            "ci_low": 0.7643,
+            "ci_high": 0.9686,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 155,
+            "total": 183,
+            "accuracy": 0.847,
+            "ci_low": 0.7878,
+            "ci_high": 0.892,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": -6.21
+        },
+        {
+          "challenge": "low_res_or_jpeg_noise",
+          "with_challenge": {
+            "correct": 28,
+            "total": 29,
+            "accuracy": 0.9655,
+            "ci_low": 0.8282,
+            "ci_high": 0.9939,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 157,
+            "total": 187,
+            "accuracy": 0.8396,
+            "ci_low": 0.7802,
+            "ci_high": 0.8853,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": -12.59
+        },
+        {
+          "challenge": "log_scale",
+          "with_challenge": {
+            "correct": 8,
+            "total": 8,
+            "accuracy": 1.0,
+            "ci_low": 0.6756,
+            "ci_high": 1.0,
+            "parse_failures": 0
+          },
+          "without_challenge": {
+            "correct": 177,
+            "total": 208,
+            "accuracy": 0.851,
+            "ci_low": 0.7962,
+            "ci_high": 0.893,
+            "parse_failures": 0
+          },
+          "penalty_percentage_points": -14.9
+        }
+      ],
+      "top_failure_modes": [
+        {
+          "failure_mode": "rank_k + dense_categories",
+          "failure_count": 2,
+          "examples": [
+            {
+              "task_id": "pp_0146018d",
+              "chart_type": "bar",
+              "question_type": "rank_k",
+              "difficulty": "medium",
+              "challenges": [
+                "dense_categories"
+              ],
+              "question": "Which category has the third highest value?",
+              "model": "gemini-3.5-flash-lite",
+              "model_answer": "Maharashtra",
+              "reference_answer": "Odisha",
+              "parse_failed": false
+            },
+            {
+              "task_id": "pp_013797d3",
+              "chart_type": "line",
+              "question_type": "rank_k",
+              "difficulty": "hard",
+              "challenges": [
+                "dense_categories",
+                "overlapping_series"
+              ],
+              "question": "If you rank all categories from highest to lowest within Cloud Services, which one is third?",
+              "model": "gemini-3.5-flash-lite",
+              "model_answer": "Q1 FY26",
+              "reference_answer": "Q4 FY24",
+              "parse_failed": false
+            }
+          ]
+        },
+        {
+          "failure_mode": "sum_or_total (scatter)",
+          "failure_count": 2,
+          "examples": [
+            {
+              "task_id": "pp_013967d4",
+              "chart_type": "scatter",
+              "question_type": "sum_or_total",
+              "difficulty": "medium",
+              "challenges": [],
+              "question": "How many total data points are plotted across all series in the scatter chart?",
+              "model": "gemini-3.5-flash-lite",
+              "model_answer": "D",
+              "reference_answer": "A",
+              "parse_failed": false
+            },
+            {
+              "task_id": "pp_0148df54",
+              "chart_type": "scatter",
+              "question_type": "sum_or_total",
+              "difficulty": "medium",
+              "challenges": [],
+              "question": "How many total data points are plotted across all series in the scatter chart?",
+              "model": "gemini-3.5-flash-lite",
+              "model_answer": 12.0,
+              "reference_answer": 16.0,
+              "parse_failed": false
+            }
+          ]
+        },
+        {
+          "failure_mode": "count_above_threshold + rotated_labels",
+          "failure_count": 2,
+          "examples": [
+            {
+              "task_id": "pp_01488b28",
+              "chart_type": "line",
+              "question_type": "count_above_threshold",
+              "difficulty": "hard",
+              "challenges": [
+                "rotated_labels",
+                "similar_colors",
+                "reference_line_threshold"
+              ],
+              "question": "How many categories have values in 2024 Season strictly greater than 560 mm?",
+              "model": "gemini-3.5-flash-lite",
+              "model_answer": 2.0,
+              "reference_answer": 1.0,
+              "parse_failed": false
+            },
+            {
+              "task_id": "pp_013e7b0a",
+              "chart_type": "grouped_bar",
+              "question_type": "count_above_threshold",
+              "difficulty": "hard",
+              "challenges": [
+                "rotated_labels",
+                "gridline_clutter",
+                "reference_line_threshold"
+              ],
+              "question": "Count how many categories exceed the threshold of 220 k sessions (values in Tablet).",
+              "model": "gemini-3.5-flash-lite",
+              "model_answer": "B",
+              "reference_answer": "C",
+              "parse_failed": false
+            }
+          ]
+        },
+        {
+          "failure_mode": "largest_change_between_periods (bar)",
+          "failure_count": 2,
+          "examples": [
+            {
+              "task_id": "pp_0141dd2e",
+              "chart_type": "bar",
+              "question_type": "largest_change_between_periods",
+              "difficulty": "medium",
+              "challenges": [],
+              "question": "Between which two consecutive periods does the largest magnitude change occur?",
+              "model": "gemini-3.5-flash-lite",
+              "model_answer": "May to Jun",
+              "reference_answer": "Apr to May",
+              "parse_failed": false
+            },
+            {
+              "task_id": "pp_01472e42",
+              "chart_type": "bar",
+              "question_type": "largest_change_between_periods",
+              "difficulty": "medium",
+              "challenges": [],
+              "question": "Between which two consecutive periods does the largest magnitude change occur?",
+              "model": "gemini-3.5-flash-lite",
+              "model_answer": "Apr to May",
+              "reference_answer": "May to Jun",
+              "parse_failed": false
+            }
+          ]
+        },
+        {
+          "failure_mode": "sum_or_total + similar_colors",
+          "failure_count": 1,
+          "examples": [
+            {
+              "task_id": "pp_013929f6",
+              "chart_type": "line",
+              "question_type": "sum_or_total",
+              "difficulty": "hard",
+              "challenges": [
+                "similar_colors"
+              ],
+              "question": "What is the sum of 2017 and 2020 in Hybrid Seed (in kg/ha)?",
+              "model": "gemini-3.5-flash-lite",
+              "model_answer": 5400.0,
+              "reference_answer": 8400.0,
+              "parse_failed": false
+            }
+          ]
+        }
+      ],
+      "avg_latency_ms": 11596.4
+    }
+  }
+}
