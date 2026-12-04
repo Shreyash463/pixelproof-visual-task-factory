@@ -1,68 +1,75 @@
 {
-  "dataset_version": "1.0.0",
-  "total_attempted": 216,
-  "total_accepted": 216,
-  "total_dropped": 0,
-  "drop_rate": 0.0,
+  "dataset_version": "2.0.0",
+  "total_attempted": 462,
+  "total_accepted": 312,
+  "total_dropped": 150,
+  "drop_rate": 0.3247,
   "pass_rates_by_check": {
     "render_fidelity": 1.0,
     "answer_recomputed": 1.0,
     "differential_check": 1.0,
     "uniqueness_and_margin": 1.0,
+    "name_color_consistency": 1.0,
     "all_deterministic": 1.0
   },
   "pass_rates_by_chart_type": {
     "bar": {
-      "count": 43.0,
+      "count": 59.0,
       "render_fidelity": 1.0,
       "answer_recomputed": 1.0,
       "differential_check": 1.0,
       "uniqueness_and_margin": 1.0,
-      "mean_pixel_error_ratio": 0.00241
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00263
     },
     "grouped_bar": {
-      "count": 37.0,
+      "count": 53.0,
       "render_fidelity": 1.0,
       "answer_recomputed": 1.0,
       "differential_check": 1.0,
       "uniqueness_and_margin": 1.0,
-      "mean_pixel_error_ratio": 0.00223
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00263
     },
     "stacked_bar": {
-      "count": 30.0,
+      "count": 46.0,
       "render_fidelity": 1.0,
       "answer_recomputed": 1.0,
       "differential_check": 1.0,
       "uniqueness_and_margin": 1.0,
-      "mean_pixel_error_ratio": 0.00462
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00457
     },
     "line": {
-      "count": 44.0,
+      "count": 60.0,
       "render_fidelity": 1.0,
       "answer_recomputed": 1.0,
       "differential_check": 1.0,
       "uniqueness_and_margin": 1.0,
-      "mean_pixel_error_ratio": 0.00548
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00564
     },
     "pie_donut": {
-      "count": 30.0,
+      "count": 46.0,
       "render_fidelity": 1.0,
       "answer_recomputed": 1.0,
       "differential_check": 1.0,
       "uniqueness_and_margin": 1.0,
-      "mean_pixel_error_ratio": 0.00223
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.0023
     },
     "scatter": {
-      "count": 32.0,
+      "count": 48.0,
       "render_fidelity": 1.0,
       "answer_recomputed": 1.0,
       "differential_check": 1.0,
       "uniqueness_and_margin": 1.0,
-      "mean_pixel_error_ratio": 0.00198
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00226
     }
   },
-  "mean_pixel_error_ratio": 0.00322,
-  "max_pixel_error_ratio": 0.01386,
-  "pixel_verified_count": 216,
+  "mean_pixel_error_ratio": 0.00339,
+  "max_pixel_error_ratio": 0.01467,
+  "pixel_verified_count": 312,
   "construction_verified_count": 0
 }
