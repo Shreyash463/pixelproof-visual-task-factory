@@ -12,10 +12,16 @@ from pixelproof.constants import (
     DEFAULT_MASTER_SEED,
     DEFAULT_SECONDARY_SUBSET_SIZE,
     DEFAULT_TARGET_TASKS,
+    HARD_MASTER_SEED,
+    HARD_SPLIT_TARGET_TASKS,
 )
 from pixelproof.evaluation.runner import run_evaluation_pipeline
 from pixelproof.evaluation.stats import generate_summary_and_report
-from pixelproof.validation.pipeline import generate_verified_dataset, validate_existing_dataset
+from pixelproof.validation.pipeline import (
+    generate_hard_split,
+    generate_verified_dataset,
+    validate_existing_dataset,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -29,6 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gen = sub.add_parser("generate", help="Generate deterministic verified chart dataset.")
     p_gen.add_argument("--seed", type=int, default=DEFAULT_MASTER_SEED)
     p_gen.add_argument("--count", type=int, default=DEFAULT_TARGET_TASKS)
+    p_gen.add_argument("--hard-only", action="store_true", help="Generate only the hard split preserving standard tasks.")
 
     sub.add_parser("validate", help="Re-validate tasks and PNGs on disk.")
 
@@ -58,7 +65,12 @@ def main(argv: list[str] | None = None) -> int:
     cfg = get_config()
 
     if args.command == "generate":
-        tasks, rep = generate_verified_dataset(cfg, master_seed=args.seed, target_count=args.count)
+        if args.hard_only:
+            hard_seed = HARD_MASTER_SEED if args.seed == DEFAULT_MASTER_SEED else args.seed
+            hard_cnt = HARD_SPLIT_TARGET_TASKS if args.count == DEFAULT_TARGET_TASKS else args.count
+            tasks, rep = generate_hard_split(cfg, master_seed=hard_seed, target_count=hard_cnt)
+        else:
+            tasks, rep = generate_verified_dataset(cfg, master_seed=args.seed, target_count=args.count)
         print(
             f"Generated {len(tasks)} verified tasks (dropped={rep.total_dropped}, "
             f"drop_rate={rep.drop_rate * 100:.2f}%, mean_px_err={rep.mean_pixel_error_ratio * 100:.3f}%)."

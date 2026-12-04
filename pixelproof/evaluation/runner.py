@@ -39,27 +39,54 @@ def load_existing_records(jsonl_path: Path) -> dict[tuple[str, str], ModelPredic
         if not line:
             continue
         rec = ModelPredictionRecord.model_validate(json.loads(line))
-        # Do not skip records that failed solely due to transient/quota error so resume retries them
-        if rec.error is None:
+        # Do not skip records that failed due to transient/quota error or were marked stale
+        if rec.error is None and not rec.stale:
             existing[(rec.task_id, rec.mode)] = rec
     return existing
 
 
+def mark_stale_records(results_dir: Path, stale_task_ids: set[str]) -> int:
+    """Mark stored prediction records for modified tasks as stale so resume re-evaluates them."""
+    if not stale_task_ids or not results_dir.exists():
+        return 0
+    marked = 0
+    for mf in sorted(results_dir.glob("*.jsonl")):
+        lines = mf.read_text(encoding="utf-8").splitlines()
+        updated_lines: list[str] = []
+        changed = False
+        for line in lines:
+            s = line.strip()
+            if not s:
+                continue
+            rec = ModelPredictionRecord.model_validate(json.loads(s))
+            if rec.task_id in stale_task_ids and not rec.stale:
+                rec = rec.model_copy(update={"stale": True})
+                marked += 1
+                changed = True
+            updated_lines.append(rec.model_dump_json())
+        if changed:
+            mf.write_text("\n".join(updated_lines) + "\n", encoding="utf-8")
+    return marked
+
+
 def select_stratified_subset(tasks: list[Task], limit: int = DEFAULT_SECONDARY_SUBSET_SIZE) -> list[Task]:
-    """Deterministically select a balanced subset stratified across chart types and difficulties."""
+    """Deterministically select a balanced subset stratified across split, chart type, and difficulty."""
     if len(tasks) <= limit:
         return list(tasks)
-    buckets: dict[ChartType, list[Task]] = {ct: [] for ct in ChartType}
-    for t in tasks:
-        buckets[t.chart_type].append(t)
+    # Interleave standard and hard buckets across all 6 chart types
+    buckets: dict[tuple[str, ChartType], list[Task]] = {}
+    for sp in ("hard", "standard"):
+        for ct in ChartType:
+            buckets[(sp, ct)] = [t for t in tasks if t.split == sp and t.chart_type == ct]
 
     selected: list[Task] = []
     idx = 0
+    keys = list(buckets.keys())
     while len(selected) < limit:
         added = False
-        for ct in ChartType:
-            if idx < len(buckets[ct]):
-                selected.append(buckets[ct][idx])
+        for k in keys:
+            if idx < len(buckets[k]):
+                selected.append(buckets[k][idx])
                 added = True
                 if len(selected) >= limit:
                     break
@@ -237,14 +264,22 @@ def run_evaluation_pipeline(
 
     if use_mock:
         primary_name = "mock-flash-lite"
-        secondary_name = "mock-flash"
+        extra_names = ["mock-flash"]
         primary_adapter: ModelAdapter = MockAdapter(primary_name, accuracy_bias=0.78)
-        secondary_adapter: ModelAdapter = MockAdapter(secondary_name, accuracy_bias=0.86)
+        extra_adapters: list[ModelAdapter] = [MockAdapter("mock-flash", accuracy_bias=0.86)]
     else:
         assert config.gemini_api_key is not None
-        primary_name, secondary_name = discover_models(config.gemini_api_key, config.eval_models_override)
+        if len(config.eval_models_override) >= 2:
+            primary_name = config.eval_models_override[0]
+            extra_names = list(config.eval_models_override[1:])
+        else:
+            primary_name, sec_name = discover_models(config.gemini_api_key, config.eval_models_override)
+            extra_names = [sec_name]
         primary_adapter = GeminiAdapter(config.gemini_api_key, primary_name, rpm_limit=config.rpm_limit)
-        secondary_adapter = GeminiAdapter(config.gemini_api_key, secondary_name, rpm_limit=config.rpm_limit)
+        extra_adapters = [
+            GeminiAdapter(config.gemini_api_key, m_name, rpm_limit=config.rpm_limit)
+            for m_name in extra_names
+        ]
 
     # 1. Text-only control on all tasks using PRIMARY
     text_recs, text_complete = run_model_on_tasks(
@@ -257,34 +292,39 @@ def run_evaluation_pipeline(
         primary_adapter, tasks, config.images_dir, config.results_dir, mode="image"
     )
 
-    # 3. Image evaluation on stratified subset using SECONDARY
+    models_meta: dict[str, dict] = {
+        primary_name: {
+            "role": "primary",
+            "image_covered": len(prim_recs),
+            "image_target": len(tasks),
+            "text_only_covered": len(text_recs),
+            "complete": prim_complete and len(prim_recs) == len(tasks),
+        }
+    }
+
+    # 3. Image evaluation on stratified subset for each additional model
     subset = select_stratified_subset(tasks, limit=secondary_limit)
-    sec_recs, sec_complete = run_model_on_tasks(
-        secondary_adapter, subset, config.images_dir, config.results_dir, mode="image"
-    )
+    all_extras_complete = True
+    for idx, extra_adapter in enumerate(extra_adapters):
+        ext_recs, ext_complete = run_model_on_tasks(
+            extra_adapter, subset, config.images_dir, config.results_dir, mode="image"
+        )
+        all_extras_complete = all_extras_complete and ext_complete and len(ext_recs) == len(subset)
+        models_meta[extra_adapter.model_name] = {
+            "role": "secondary" if idx == 0 else f"comparison_{idx + 1}",
+            "image_covered": len(ext_recs),
+            "image_target": len(subset),
+            "text_only_covered": 0,
+            "complete": ext_complete and len(ext_recs) == len(subset),
+        }
 
     meta = {
-        "status": "complete" if (text_complete and prim_complete and sec_complete) else "partial",
+        "status": "complete" if (text_complete and prim_complete and all_extras_complete) else "partial",
         "prompt_version": PROMPT_VERSION,
         "total_tasks": len(tasks),
         "primary_model": primary_name,
-        "secondary_model": secondary_name,
-        "models": {
-            primary_name: {
-                "role": "primary",
-                "image_covered": len(prim_recs),
-                "image_target": len(tasks),
-                "text_only_covered": len(text_recs),
-                "complete": prim_complete and len(prim_recs) == len(tasks),
-            },
-            secondary_name: {
-                "role": "secondary",
-                "image_covered": len(sec_recs),
-                "image_target": len(subset),
-                "text_only_covered": 0,
-                "complete": sec_complete and len(sec_recs) == len(subset),
-            },
-        },
+        "secondary_model": extra_names[0] if extra_names else None,
+        "models": models_meta,
         "timestamp_utc": datetime.now(UTC).isoformat(),
     }
     metadata_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")

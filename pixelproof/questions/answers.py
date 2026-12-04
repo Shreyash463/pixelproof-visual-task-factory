@@ -127,6 +127,19 @@ def derive_query_plan(spec: ChartSpec, question_type: QuestionType) -> QueryPlan
     ):
         answer_type = AnswerType.BOOLEAN if (question_type == QuestionType.COMPARISON and roll < 0.45) else AnswerType.CATEGORICAL
 
+    # Fix 3 (anti_leak_v2): balance True/False 50/50 for comparison boolean tasks
+    if spec.anti_leak_v2 and question_type == QuestionType.COMPARISON and answer_type == AnswerType.BOOLEAN:
+        want_true = (spec.seed % 2) == 0
+        if spec.chart_type == ChartType.SCATTER:
+            max_a = max(spec.series[series_idx].values)
+            max_b = max(spec.series[other_series_idx].values)
+            if (max_a > max_b) != want_true:
+                series_idx, other_series_idx = other_series_idx, series_idx
+        elif n_cats > 1:
+            vals_chk = _effective_series_values(spec, series_idx, stacked_total_mode)
+            if (vals_chk[cat_idx_a] > vals_chk[cat_idx_b]) != want_true:
+                cat_idx_a, cat_idx_b = cat_idx_b, cat_idx_a
+
     return QueryPlan(
         series_idx=series_idx,
         other_series_idx=other_series_idx,
@@ -162,18 +175,20 @@ def _build_numeric_choices(
     distractors: list[float],
     seed: int,
     suffix: str = "",
+    grid_step: float | None = None,
 ) -> tuple[list[ChoiceOption], str]:
     """Build 4 distinct A-D choices from a numeric answer and plausible distractors."""
     rng = random.Random(seed ^ 0xA5A5A5A5)
     unique_vals: list[float] = [round(correct_val, 2)]
+    snap_step = grid_step if (grid_step is not None and grid_step > 0) else None
     for d in distractors:
-        rd = round(d, 2)
-        if all(abs(rd - u) > max(0.5, abs(correct_val) * 0.03) for u in unique_vals):
+        rd = round(round(d / snap_step) * snap_step, 2) if snap_step else round(d, 2)
+        if rd >= 0 and all(abs(rd - u) > max(0.5, abs(correct_val) * 0.03) for u in unique_vals):
             unique_vals.append(rd)
         if len(unique_vals) == 4:
             break
 
-    step_offset = max(1.0, round(abs(correct_val) * 0.12, 1))
+    step_offset = snap_step if snap_step else max(1.0, round(abs(correct_val) * 0.10, 1))
     mult = 1
     while len(unique_vals) < 4:
         cand = round(correct_val + (step_offset * mult * (1 if mult % 2 else -1)), 2)
@@ -397,8 +412,13 @@ def compute_answer(spec: ChartSpec, question_type: QuestionType) -> AnswerResult
         diff = round(abs(va - vb), 2)
         rationale = f"|{_format_num(va)} - {_format_num(vb)}| = {_format_num(diff)}{unit_suffix}."
         if plan.answer_type == AnswerType.MULTIPLE_CHOICE:
-            distractors = [va + vb, abs(va - vb) * 0.65, abs(va - vb) + max(5.0, abs(va - vb) * 0.25)]
-            choices, letter = _build_numeric_choices(diff, distractors, spec.seed, unit_suffix)
+            _, step = _axis_span_and_step(spec, plan.series_idx)
+            if spec.anti_leak_v2:
+                distractors = [max(step, diff - step), diff + step, diff + 2 * step]
+                choices, letter = _build_numeric_choices(diff, distractors, spec.seed, unit_suffix, grid_step=step)
+            else:
+                distractors = [va + vb, abs(va - vb) * 0.65, abs(va - vb) + max(5.0, abs(va - vb) * 0.25)]
+                choices, letter = _build_numeric_choices(diff, distractors, spec.seed, unit_suffix)
             return AnswerResult(AnswerType.MULTIPLE_CHOICE, letter, None, choices, rationale, plan)
         return AnswerResult(AnswerType.NUMERIC, _format_num(diff), tol, [], rationale, plan)
 
@@ -432,8 +452,13 @@ def compute_answer(spec: ChartSpec, question_type: QuestionType) -> AnswerResult
             total = round(va + vb, 2)
             rationale = f"{cat_a} ({_format_num(va)}) + {cat_b} ({_format_num(vb)}) = {_format_num(total)}{unit_suffix}."
         if plan.answer_type == AnswerType.MULTIPLE_CHOICE:
-            distractors = [total * 0.8, total * 1.22, abs(vals[plan.cat_idx_a] - vals[plan.cat_idx_b])]
-            choices, letter = _build_numeric_choices(total, distractors, spec.seed, unit_suffix)
+            _, step = _axis_span_and_step(spec, plan.series_idx)
+            if spec.anti_leak_v2:
+                distractors = [max(step, total - step), total + step, total + 2 * step]
+                choices, letter = _build_numeric_choices(total, distractors, spec.seed, unit_suffix, grid_step=step)
+            else:
+                distractors = [total * 0.8, total * 1.22, abs(vals[plan.cat_idx_a] - vals[plan.cat_idx_b])]
+                choices, letter = _build_numeric_choices(total, distractors, spec.seed, unit_suffix)
             return AnswerResult(AnswerType.MULTIPLE_CHOICE, letter, None, choices, rationale, plan)
         return AnswerResult(AnswerType.NUMERIC, _format_num(total), tol, [], rationale, plan)
 
@@ -441,20 +466,42 @@ def compute_answer(spec: ChartSpec, question_type: QuestionType) -> AnswerResult
         diffs = [vals[i + 1] - vals[i] for i in range(len(vals) - 1)]
         pos = sum(1 for d in diffs if d > 0)
         neg = sum(1 for d in diffs if d < 0)
-        if pos == len(diffs):
-            label = "Consistently increasing"
-        elif neg == len(diffs):
-            label = "Consistently decreasing"
-        elif all(abs(d) < 1e-6 for d in diffs):
-            label = "Flat / unchanged"
+        if spec.anti_leak_v2:
+            mid = len(vals) // 2
+            is_peak_mid = (
+                mid >= 1
+                and all(vals[i + 1] > vals[i] for i in range(mid))
+                and all(vals[i + 1] < vals[i] for i in range(mid, len(vals) - 1))
+            )
+            if pos == len(diffs):
+                label = "Consistently increasing"
+            elif neg == len(diffs):
+                label = "Consistently decreasing"
+            elif is_peak_mid:
+                label = "Peaks mid-series then declines"
+            else:
+                label = "Fluctuating / mixed"
+            choices = [
+                ChoiceOption(label="A", text="Consistently increasing"),
+                ChoiceOption(label="B", text="Consistently decreasing"),
+                ChoiceOption(label="C", text="Peaks mid-series then declines"),
+                ChoiceOption(label="D", text="Fluctuating / mixed"),
+            ]
         else:
-            label = "Fluctuating / mixed"
-        choices = [
-            ChoiceOption(label="A", text="Consistently increasing"),
-            ChoiceOption(label="B", text="Consistently decreasing"),
-            ChoiceOption(label="C", text="Fluctuating / mixed"),
-            ChoiceOption(label="D", text="Flat / unchanged"),
-        ]
+            if pos == len(diffs):
+                label = "Consistently increasing"
+            elif neg == len(diffs):
+                label = "Consistently decreasing"
+            elif all(abs(d) < 1e-6 for d in diffs):
+                label = "Flat / unchanged"
+            else:
+                label = "Fluctuating / mixed"
+            choices = [
+                ChoiceOption(label="A", text="Consistently increasing"),
+                ChoiceOption(label="B", text="Consistently decreasing"),
+                ChoiceOption(label="C", text="Fluctuating / mixed"),
+                ChoiceOption(label="D", text="Flat / unchanged"),
+            ]
         letter = next(c.label for c in choices if c.text == label)
         rationale = f"Period-to-period changes show {pos} increases and {neg} decreases across {len(diffs)} intervals: {label}."
         return AnswerResult(AnswerType.MULTIPLE_CHOICE, letter, None, choices, rationale, plan)

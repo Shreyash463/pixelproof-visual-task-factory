@@ -96,6 +96,14 @@ def _differential_numeric_or_cat(spec: ChartSpec, question_type: QuestionType) -
     if question_type == QuestionType.TREND_DIRECTION:
         inc = all(series_vals[i + 1] > series_vals[i] for i in range(len(series_vals) - 1))
         dec = all(series_vals[i + 1] < series_vals[i] for i in range(len(series_vals) - 1))
+        if spec.anti_leak_v2:
+            mid = len(series_vals) // 2
+            peak_mid = (
+                mid >= 1
+                and all(series_vals[i + 1] > series_vals[i] for i in range(mid))
+                and all(series_vals[i + 1] < series_vals[i] for i in range(mid, len(series_vals) - 1))
+            )
+            return "A" if inc else ("B" if dec else ("C" if peak_mid else "D"))
         flat = all(series_vals[i + 1] == series_vals[i] for i in range(len(series_vals) - 1))
         return "A" if inc else ("B" if dec else ("D" if flat else "C"))
     if question_type == QuestionType.LARGEST_CHANGE_BETWEEN_PERIODS:

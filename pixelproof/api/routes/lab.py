@@ -42,7 +42,9 @@ def generate_live_task(request: Request, body: GenerateTaskRequest) -> GenerateT
 
     for attempt in range(MAX_REGEN_ATTEMPTS):
         derived = (seed + attempt * 1000003) & 0x7FFFFFFF
-        task, png_bytes = build_and_verify_single_task(derived, chart_type, question_type, difficulty)
+        task, png_bytes = build_and_verify_single_task(
+            derived, chart_type, question_type, difficulty, anti_leak_v2=True
+        )
         if task.verification.all_deterministic_passed:
             state.put_ephemeral(task, png_bytes)
             return GenerateTaskResponse(task=task, image_url=f"/api/tasks/{task.task_id}/image")
@@ -129,6 +131,18 @@ def evaluate_one(request: Request, body: EvaluateOneRequest) -> EvaluateOneRespo
     )
     prompt = build_evaluation_prompt(task, include_image=True)
     raw = adapter.answer(png_bytes, prompt)
+    if raw.error and (raw.quota_exhausted or "429" in raw.error) and not body.model and target_model != "gemini-3.1-flash-lite":
+        fallback_model = "gemini-3.1-flash-lite"
+        fb_adapter = GeminiAdapter(
+            api_key=state.config.gemini_api_key,
+            model_name=fallback_model,
+            rpm_limit=state.config.rpm_limit,
+        )
+        fb_raw = fb_adapter.answer(png_bytes, prompt)
+        if not fb_raw.error:
+            raw = fb_raw
+            target_model = fallback_model
+
     if raw.error:
         cached = _find_cached_prediction(state, task.task_id, target_model)
         if cached is not None:

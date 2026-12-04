@@ -10,6 +10,7 @@ router = APIRouter(prefix="/api/results", tags=["results"])
 
 class FailureItem(BaseModel):
     task_id: str
+    split: str = "standard"
     model: str
     chart_type: str
     question_type: str
@@ -46,11 +47,14 @@ def get_summary(request: Request) -> dict:
 def get_failures(
     request: Request,
     model: str | None = Query(default=None, max_length=128),
+    split: str | None = Query(default=None, pattern=r"^(standard|hard)$"),
     limit: int = Query(default=24, ge=1, le=100),
 ) -> FailuresResponse:
     state = request.app.state.pp
     items: list[FailureItem] = []
     for task in state.tasks:
+        if split and task.split != split:
+            continue
         preds = state.predictions_by_task.get(task.task_id, [])
         for pred in preds:
             if pred.is_correct:
@@ -60,6 +64,7 @@ def get_failures(
             items.append(
                 FailureItem(
                     task_id=task.task_id,
+                    split=task.split,
                     model=pred.model,
                     chart_type=task.chart_type.value,
                     question_type=task.question_type.value,

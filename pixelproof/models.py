@@ -68,6 +68,7 @@ class ChartSpec(BaseModel):
     series: list[SeriesData]
     active_challenges: list[ChallengeType] = Field(default_factory=list)
     render_options: RenderOptions
+    anti_leak_v2: bool = False
 
 
 class VerificationCheckResult(BaseModel):
@@ -86,6 +87,7 @@ class VerificationRecord(BaseModel):
     answer_recomputed: VerificationCheckResult
     differential_check: VerificationCheckResult
     uniqueness_and_margin: VerificationCheckResult
+    name_color_consistency: VerificationCheckResult | None = None
     text_only_control: VerificationCheckResult | None = None
     all_deterministic_passed: bool = False
     max_pixel_error_ratio: float | None = None
@@ -104,6 +106,7 @@ class Task(BaseModel):
     task_id: str
     seed: int
     spec_hash: str
+    split: str = "standard"
     chart_type: ChartType
     question_type: QuestionType
     answer_type: AnswerType
@@ -124,6 +127,7 @@ class TaskSummary(BaseModel):
     """Lightweight task representation for listing and filtering."""
 
     task_id: str
+    split: str = "standard"
     chart_type: ChartType
     question_type: QuestionType
     answer_type: AnswerType
@@ -152,6 +156,7 @@ class ModelPredictionRecord(BaseModel):
     is_correct: bool = False
     latency_ms: float = 0.0
     error: str | None = None
+    stale: bool = False
     timestamp_utc: str
 
 

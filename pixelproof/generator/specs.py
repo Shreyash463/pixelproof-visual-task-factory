@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from pixelproof.constants import (
     DEFAULT_MASTER_SEED,
     DEFAULT_TARGET_TASKS,
+    HARD_MASTER_SEED,
+    HARD_SPLIT_TARGET_TASKS,
     PIE_MIN_DIFF_PCT,
     PIE_MIN_SHARE_PCT,
     ChallengeType,
@@ -84,6 +86,44 @@ def build_stratified_plan(
             slots.append(TaskSlot(index=idx, seed=seed, chart_type=ct, question_type=qt, difficulty=diff))
             idx += 1
 
+    return slots
+
+
+HARD_PREFERRED_QUESTIONS: tuple[QuestionType, ...] = (
+    QuestionType.DIFFERENCE,
+    QuestionType.RATIO_OR_PERCENT_CHANGE,
+    QuestionType.RANK_K,
+    QuestionType.COUNT_ABOVE_THRESHOLD,
+    QuestionType.SUM_OR_TOTAL,
+    QuestionType.LARGEST_CHANGE_BETWEEN_PERIODS,
+    QuestionType.SHARE_OF_TOTAL,
+    QuestionType.TREND_DIRECTION,
+    QuestionType.COMPARISON,
+)
+
+
+def build_hard_stratified_plan(
+    master_seed: int = HARD_MASTER_SEED,
+    target_count: int = HARD_SPLIT_TARGET_TASKS,
+) -> list[TaskSlot]:
+    """Create a stratified plan for the hard split prioritizing multi-step reasoning."""
+    rng = random.Random(master_seed)
+    slots: list[TaskSlot] = []
+    idx = 0
+    chart_types = list(ChartType)
+    while len(slots) < target_count:
+        for ct in chart_types:
+            if len(slots) >= target_count:
+                break
+            compat = [qt for qt in CHART_QUESTION_COMPATIBILITY[ct] if qt in HARD_PREFERRED_QUESTIONS]
+            if not compat:
+                compat = list(CHART_QUESTION_COMPATIBILITY[ct])
+            qt = compat[idx % len(compat)]
+            if idx >= len(chart_types):
+                qt = rng.choice(compat)
+            seed = (master_seed + idx * 9973 + 204917) & 0x7FFFFFFF
+            slots.append(TaskSlot(index=idx, seed=seed, chart_type=ct, question_type=qt, difficulty=Difficulty.HARD))
+            idx += 1
     return slots
 
 
@@ -182,6 +222,20 @@ def _generate_trend_values(
             if vals[i] >= vals[i - 1]:
                 vals[i] = round(vals[i - 1] - step, 4)
         return vals
+    if trend_kind == "peak_mid":
+        mid = max(1, n // 2)
+        vals = [0.0] * n
+        for i in range(mid + 1):
+            frac = i / max(1, mid)
+            vals[i] = _snap(low + step + frac * span * 0.72, step)
+            if i > 0 and vals[i] <= vals[i - 1]:
+                vals[i] = round(vals[i - 1] + step, 4)
+        for i in range(mid + 1, n):
+            frac = (i - mid) / max(1, n - 1 - mid)
+            vals[i] = _snap(vals[mid] - frac * span * 0.65, step)
+            if vals[i] >= vals[i - 1]:
+                vals[i] = round(vals[i - 1] - step, 4)
+        return vals
     # fluctuating with distinct values and clear up/down reversals
     vals = _generate_distinct_values(rng, n, low + step, high - step, step, min_gap=max(step, span * 0.05))
     # Force non-monotonicity
@@ -258,6 +312,8 @@ def _build_scatter_series(
     challenges: list[ChallengeType],
     question_type: QuestionType,
     palette: tuple[str, ...],
+    n_series: int = 2,
+    anti_leak_v2: bool = False,
 ) -> tuple[list[SeriesData], float, float, float, float]:
     n_pts = 8
     y_min = float(theme.value_min if ChallengeType.TRUNCATED_Y_AXIS in challenges else 0.0)
@@ -270,7 +326,7 @@ def _build_scatter_series(
     trend_mode = rng.choice(["positive", "negative", "mixed"]) if question_type == QuestionType.TREND_DIRECTION else "mixed"
     series_list: list[SeriesData] = []
 
-    for s_idx in range(2):
+    for s_idx in range(n_series):
         pts_x: list[float] = []
         pts_y: list[float] = []
         attempts = 0
@@ -279,9 +335,9 @@ def _build_scatter_series(
             raw_x = rng.uniform(x_min + 0.08 * x_span, x_max - 0.08 * x_span)
             cx = _snap(raw_x, theme.scatter_x_step)
             nx = (cx - x_min) / x_span
-            if s_idx == 0 and trend_mode == "positive":
+            if (s_idx == 0 or anti_leak_v2) and trend_mode == "positive":
                 target_y = y_min + (0.15 + 0.7 * nx) * y_span + rng.uniform(-0.08, 0.08) * y_span
-            elif s_idx == 0 and trend_mode == "negative":
+            elif (s_idx == 0 or anti_leak_v2) and trend_mode == "negative":
                 target_y = y_min + (0.85 - 0.7 * nx) * y_span + rng.uniform(-0.08, 0.08) * y_span
             else:
                 target_y = rng.uniform(y_min + 0.12 * y_span, y_max - 0.12 * y_span)
@@ -299,7 +355,7 @@ def _build_scatter_series(
                 pts_y.append(cy)
 
         # Guarantee minimum separation between series maxima/minima
-        if s_idx == 1 and pts_y and series_list:
+        if s_idx > 0 and pts_y and series_list:
             max0 = max(series_list[0].values)
             min0 = min(series_list[0].values)
             if abs(max(pts_y) - max0) < 0.04 * y_span:
@@ -324,12 +380,20 @@ def generate_chart_spec(
     chart_type: ChartType,
     question_type: QuestionType,
     difficulty: Difficulty,
+    hard_mode: bool = False,
+    anti_leak_v2: bool = False,
 ) -> ChartSpec:
     """Build a complete, deterministic ChartSpec satisfying all constraints."""
     rng = random.Random(seed)
     theme = THEMES[rng.randrange(len(THEMES))]
-    n_challenges = challenge_count_for_difficulty(question_type, difficulty)
+    n_challenges = max(3, challenge_count_for_difficulty(question_type, difficulty)) if hard_mode else challenge_count_for_difficulty(question_type, difficulty)
     challenges = select_challenges(rng, chart_type, n_challenges)
+
+    if hard_mode:
+        if ChallengeType.NO_DATA_LABELS not in challenges:
+            challenges.insert(0, ChallengeType.NO_DATA_LABELS)
+        if ChallengeType.MISLEADING_TITLE not in challenges and rng.random() < 0.45:
+            challenges.append(ChallengeType.MISLEADING_TITLE)
 
     # Ensure challenges match question constraints cleanly
     if (
@@ -346,15 +410,17 @@ def generate_chart_spec(
         or question_type in (QuestionType.TREND_DIRECTION, QuestionType.LARGEST_CHANGE_BETWEEN_PERIODS)
     )
 
-    if ChallengeType.DENSE_CATEGORIES in challenges:
+    if ChallengeType.DENSE_CATEGORIES in challenges or (
+        hard_mode and chart_type in (ChartType.BAR, ChartType.LINE)
+    ):
         pool = theme.time_categories if use_time else theme.categories
-        n_cats = min(len(pool), rng.randint(12, 13))
+        n_cats = min(len(pool), rng.randint(10, 13))
         categories = list(pool[:n_cats])
     elif chart_type == ChartType.PIE_DONUT:
-        n_cats = rng.randint(4, 6)
+        n_cats = 6 if hard_mode else rng.randint(4, 6)
         categories = list(theme.categories[:n_cats])
     elif chart_type in (ChartType.GROUPED_BAR, ChartType.STACKED_BAR):
-        n_cats = rng.randint(4, 6)
+        n_cats = rng.randint(5, 8) if hard_mode else rng.randint(4, 6)
         categories = list((theme.time_categories if use_time else theme.categories)[:n_cats])
     elif chart_type == ChartType.SCATTER:
         categories = []
@@ -368,8 +434,9 @@ def generate_chart_spec(
     sec_step: float | None = None
 
     if chart_type == ChartType.SCATTER:
+        n_scatter_series = rng.choice([3, 4]) if hard_mode else 2
         series_list, y_min, y_max, y_minor, y_major = _build_scatter_series(
-            rng, theme, challenges, question_type, palette
+            rng, theme, challenges, question_type, palette, n_series=n_scatter_series, anti_leak_v2=anti_leak_v2
         )
         units = theme.units
         x_label = theme.scatter_x_label
@@ -382,9 +449,9 @@ def generate_chart_spec(
         x_label = theme.x_label
         y_label = "Share (%)"
     elif chart_type == ChartType.STACKED_BAR:
-        n_series = 3
+        n_series = rng.choice([3, 4]) if hard_mode else 3
         n_cats = len(categories)
-        seg_max = theme.value_min + (theme.value_max - theme.value_min) * 0.45
+        seg_max = theme.value_min + (theme.value_max - theme.value_min) * 0.42
         seg_step = theme.step
         series_vals: list[list[float]] = []
         for _s_idx in range(n_series):
@@ -413,7 +480,14 @@ def generate_chart_spec(
         y_label = theme.y_label
     else:
         # BAR, GROUPED_BAR, LINE
-        n_series = 1 if chart_type == ChartType.BAR else (2 if ChallengeType.DUAL_AXIS in challenges else rng.choice([2, 3]))
+        if chart_type == ChartType.BAR:
+            n_series = 1
+        elif ChallengeType.DUAL_AXIS in challenges:
+            n_series = 2
+        elif hard_mode:
+            n_series = rng.choice([3, 4, 5]) if chart_type == ChartType.LINE else rng.choice([3, 4])
+        else:
+            n_series = rng.choice([2, 3])
         n_cats = len(categories)
         series_list = []
 
@@ -427,7 +501,7 @@ def generate_chart_spec(
             y_min, y_max, y_minor, y_major = 10.0, 1000.0, 10.0, 100.0
         else:
             span = theme.value_max - theme.value_min
-            min_gap = max(theme.step, span * 0.045)
+            min_gap = max(theme.step, span * (0.04 if hard_mode else 0.045))
             for s_idx in range(n_series):
                 is_sec = s_idx == 1 and ChallengeType.DUAL_AXIS in challenges
                 if is_sec:
@@ -443,8 +517,9 @@ def generate_chart_spec(
                     sec_min = float(theme.secondary_min)
                     sec_max = float(theme.secondary_max)
                     sec_step = float(theme.secondary_step)
-                elif question_type == QuestionType.TREND_DIRECTION and s_idx == 0:
-                    kind = rng.choice(["increasing", "decreasing", "fluctuating"])
+                elif question_type == QuestionType.TREND_DIRECTION and (s_idx == 0 or anti_leak_v2):
+                    kinds = ["increasing", "decreasing", "peak_mid", "fluctuating"] if anti_leak_v2 else ["increasing", "decreasing", "fluctuating"]
+                    kind = rng.choice(kinds)
                     vals = _generate_trend_values(rng, n_cats, theme.value_min, theme.value_max, theme.step, kind)
                     series_list.append(SeriesData(name=theme.series_names[s_idx], values=vals, color=palette[s_idx]))
                 elif ChallengeType.OVERLAPPING_SERIES in challenges and s_idx > 0:
@@ -518,6 +593,7 @@ def generate_chart_spec(
         series=series_list,
         active_challenges=challenges,
         render_options=render_opts,
+        anti_leak_v2=anti_leak_v2,
     )
     # Also ensure threshold clearance if question is COUNT_ABOVE_THRESHOLD without reference_line_threshold
     if question_type == QuestionType.COUNT_ABOVE_THRESHOLD and render_opts.reference_threshold is None:

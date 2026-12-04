@@ -29,6 +29,7 @@ class TaskDetailResponse(BaseModel):
 def _to_summary(task: Task) -> TaskSummary:
     return TaskSummary(
         task_id=task.task_id,
+        split=task.split,
         chart_type=task.chart_type,
         question_type=task.question_type,
         answer_type=task.answer_type,
@@ -48,6 +49,7 @@ def _to_summary(task: Task) -> TaskSummary:
 @router.get("/tasks", response_model=TaskListResponse)
 def list_tasks(
     request: Request,
+    split: str | None = Query(default=None, pattern=r"^(standard|hard)$"),
     chart_type: ChartType | None = None,
     question_type: QuestionType | None = None,
     difficulty: Difficulty | None = None,
@@ -58,6 +60,8 @@ def list_tasks(
 ) -> TaskListResponse:
     state = request.app.state.pp
     filtered = state.tasks
+    if split is not None:
+        filtered = [t for t in filtered if t.split == split]
     if chart_type is not None:
         filtered = [t for t in filtered if t.chart_type == chart_type]
     if question_type is not None:

@@ -167,3 +167,37 @@ def test_resumable_runner_and_summary(small_dataset) -> None:
     # Verify JSON is valid
     loaded = json.loads(cfg.summary_json_path.read_text(encoding="utf-8"))
     assert loaded["text_only_control"]["covered"] == 12
+
+
+def test_newcombe_diff_ci_mark_stale_and_disagreements(small_dataset) -> None:
+    from pixelproof.evaluation.runner import load_existing_records, mark_stale_records
+    from pixelproof.evaluation.stats import newcombe_diff_ci
+    from pixelproof.validation.pipeline import generate_hard_split
+
+    cfg, tasks, _ = small_dataset
+    # Clear difference -> significant
+    diff_sig, lo_s, hi_s, is_sig = newcombe_diff_ci(90, 100, 40, 100)
+    assert diff_sig == 50.0
+    assert is_sig is True
+    assert lo_s > 0 and hi_s > lo_s
+
+    # Small sample overlapping difference -> not significant
+    _, lo_n, hi_n, not_sig = newcombe_diff_ci(3, 5, 4, 8)
+    assert not_sig is False
+    assert lo_n <= 0.0 <= hi_n
+
+    # Generate hard split so summary covers both standard & hard
+    generate_hard_split(cfg, master_seed=654321, target_count=6)
+    run_evaluation_pipeline(cfg, use_mock=True, secondary_limit=12)
+    summary = generate_summary_and_report(cfg)
+    assert summary["dataset"]["by_split"] == {"standard": 12, "hard": 6}
+    assert isinstance(summary["disagreements"], list)
+    assert "standard" in summary["models"]["mock-flash-lite"]["split_breakdowns"]
+    assert "hard" in summary["models"]["mock-flash-lite"]["split_breakdowns"]
+
+    # Stale marking hides stale predictions from load_existing_records
+    stale_id = tasks[0].task_id
+    marked = mark_stale_records(cfg.results_dir, {stale_id})
+    assert marked >= 2
+    reloaded = load_existing_records(cfg.results_dir / "mock-flash-lite.jsonl")
+    assert (stale_id, "image") not in reloaded

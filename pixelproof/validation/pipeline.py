@@ -10,11 +10,17 @@ from pixelproof.constants import (
     DATASET_VERSION,
     DEFAULT_MASTER_SEED,
     DEFAULT_TARGET_TASKS,
+    HARD_MASTER_SEED,
+    HARD_SPLIT_TARGET_TASKS,
     MAX_REGEN_ATTEMPTS,
     ChartType,
 )
 from pixelproof.generator.renderers.base import render_chart_to_bytes
-from pixelproof.generator.specs import build_stratified_plan, generate_chart_spec
+from pixelproof.generator.specs import (
+    build_hard_stratified_plan,
+    build_stratified_plan,
+    generate_chart_spec,
+)
 from pixelproof.models import (
     Task,
     ValidationReport,
@@ -25,6 +31,7 @@ from pixelproof.questions.answers import AnswerResult, compute_answer
 from pixelproof.questions.templates import build_alt_text, format_question_text
 from pixelproof.questions.types import compute_difficulty
 from pixelproof.validation.differential import check_differential
+from pixelproof.validation.name_color import check_name_color_consistency
 from pixelproof.validation.render_fidelity import verify_render_fidelity
 from pixelproof.validation.uniqueness import check_uniqueness_and_margin
 
@@ -64,9 +71,19 @@ def build_and_verify_single_task(
     chart_type: ChartType,
     question_type,
     difficulty,
+    split: str = "standard",
+    hard_mode: bool = False,
+    anti_leak_v2: bool = False,
 ) -> tuple[Task, bytes]:
-    """Generate a ChartSpec, render PNG, and run all 4 deterministic verification checks."""
-    spec = generate_chart_spec(seed, chart_type, question_type, difficulty)
+    """Generate a ChartSpec, render PNG, and run all 5 deterministic verification checks."""
+    spec = generate_chart_spec(
+        seed,
+        chart_type,
+        question_type,
+        difficulty,
+        hard_mode=hard_mode,
+        anti_leak_v2=anti_leak_v2,
+    )
     png_bytes = render_chart_to_bytes(spec)
     primary_ans = compute_answer(spec, question_type)
 
@@ -86,12 +103,14 @@ def build_and_verify_single_task(
 
     diff_res = check_differential(spec, question_type, primary_ans)
     uniq_res = check_uniqueness_and_margin(spec, question_type, primary_ans)
+    color_res = check_name_color_consistency(spec)
 
     all_ok = (
         fidelity_res.passed
         and recomputed_res.passed
         and diff_res.passed
         and uniq_res.passed
+        and color_res.passed
     )
     max_err = fidelity_res.metrics.get("max_error_ratio")
     verification = VerificationRecord(
@@ -100,6 +119,7 @@ def build_and_verify_single_task(
         answer_recomputed=recomputed_res,
         differential_check=diff_res,
         uniqueness_and_margin=uniq_res,
+        name_color_consistency=color_res,
         all_deterministic_passed=all_ok,
         max_pixel_error_ratio=float(max_err) if max_err is not None else None,
     )
@@ -113,6 +133,7 @@ def build_and_verify_single_task(
         task_id=task_id,
         seed=spec.seed,
         spec_hash=spec.spec_hash,
+        split=split,
         chart_type=spec.chart_type,
         question_type=question_type,
         answer_type=primary_ans.answer_type,
@@ -190,6 +211,72 @@ def generate_verified_dataset(
     return tasks, report
 
 
+def generate_hard_split(
+    cfg: AppConfig | None = None,
+    master_seed: int = HARD_MASTER_SEED,
+    target_count: int = HARD_SPLIT_TARGET_TASKS,
+    write_files: bool = True,
+) -> tuple[list[Task], ValidationReport]:
+    """Generate the hard split while preserving all existing standard tasks untouched."""
+    config = cfg or get_config()
+    existing_all = load_tasks_from_disk(config.tasks_jsonl_path) if write_files else []
+    standard_tasks = [t for t in existing_all if t.split != "hard"]
+    seen_ids = {t.task_id for t in standard_tasks}
+
+    slots = build_hard_stratified_plan(master_seed=master_seed, target_count=target_count)
+    hard_tasks: list[Task] = []
+    attempted = 0
+    dropped = 0
+
+    if write_files:
+        config.tasks_dir.mkdir(parents=True, exist_ok=True)
+        config.images_dir.mkdir(parents=True, exist_ok=True)
+        config.exports_dir.mkdir(parents=True, exist_ok=True)
+
+    for slot in slots:
+        accepted_task: Task | None = None
+        accepted_png: bytes | None = None
+        for attempt in range(MAX_REGEN_ATTEMPTS):
+            attempted += 1
+            derived_seed = (slot.seed + attempt * 1000003) & 0x7FFFFFFF
+            task, png_bytes = build_and_verify_single_task(
+                seed=derived_seed,
+                chart_type=slot.chart_type,
+                question_type=slot.question_type,
+                difficulty=slot.difficulty,
+                split="hard",
+                hard_mode=True,
+                anti_leak_v2=True,
+            )
+            if task.verification.all_deterministic_passed and task.task_id not in seen_ids:
+                accepted_task = task
+                accepted_png = png_bytes
+                seen_ids.add(task.task_id)
+                break
+            dropped += 1
+
+        if accepted_task is not None and accepted_png is not None:
+            hard_tasks.append(accepted_task)
+            if write_files:
+                (config.images_dir / accepted_task.image_filename).write_bytes(accepted_png)
+
+    combined = standard_tasks + hard_tasks
+    report = build_validation_report(
+        combined,
+        attempted=len(standard_tasks) + attempted,
+        dropped=dropped,
+    )
+    if write_files:
+        with config.tasks_jsonl_path.open("w", encoding="utf-8", newline="\n") as f:
+            for t in combined:
+                f.write(t.model_dump_json() + "\n")
+        config.validation_report_path.write_text(
+            report.model_dump_json(indent=2),
+            encoding="utf-8",
+        )
+    return hard_tasks, report
+
+
 def build_validation_report(
     tasks: list[Task],
     attempted: int | None = None,
@@ -208,6 +295,13 @@ def build_validation_report(
         "answer_recomputed": _rate(lambda t: t.verification.answer_recomputed.passed),
         "differential_check": _rate(lambda t: t.verification.differential_check.passed),
         "uniqueness_and_margin": _rate(lambda t: t.verification.uniqueness_and_margin.passed),
+        "name_color_consistency": _rate(
+            lambda t: (
+                t.verification.name_color_consistency.passed
+                if t.verification.name_color_consistency is not None
+                else check_name_color_consistency(t.spec).passed
+            )
+        ),
         "all_deterministic": _rate(lambda t: t.verification.all_deterministic_passed),
     }
 
@@ -228,6 +322,19 @@ def build_validation_report(
             "answer_recomputed": round(sum(1 for t in sub if t.verification.answer_recomputed.passed) / m, 4),
             "differential_check": round(sum(1 for t in sub if t.verification.differential_check.passed) / m, 4),
             "uniqueness_and_margin": round(sum(1 for t in sub if t.verification.uniqueness_and_margin.passed) / m, 4),
+            "name_color_consistency": round(
+                sum(
+                    1
+                    for t in sub
+                    if (
+                        t.verification.name_color_consistency.passed
+                        if t.verification.name_color_consistency is not None
+                        else check_name_color_consistency(t.spec).passed
+                    )
+                )
+                / m,
+                4,
+            ),
             "mean_pixel_error_ratio": round(sum(errs) / max(1, len(errs)), 5),
         }
 
@@ -281,7 +388,14 @@ def validate_existing_dataset(cfg: AppConfig | None = None) -> ValidationReport:
         recomputed_ok = fidelity_res.passed and _answers_match_within_tolerance(primary_ans, recomputed_ans)
         diff_res = check_differential(t.spec, t.question_type, primary_ans)
         uniq_res = check_uniqueness_and_margin(t.spec, t.question_type, primary_ans)
-        all_ok = fidelity_res.passed and recomputed_ok and diff_res.passed and uniq_res.passed
+        color_res = check_name_color_consistency(t.spec)
+        all_ok = (
+            fidelity_res.passed
+            and recomputed_ok
+            and diff_res.passed
+            and uniq_res.passed
+            and color_res.passed
+        )
 
         updated_ver = VerificationRecord(
             verification_tier=tier,
@@ -293,11 +407,17 @@ def validate_existing_dataset(cfg: AppConfig | None = None) -> ValidationReport:
             ),
             differential_check=diff_res,
             uniqueness_and_margin=uniq_res,
+            name_color_consistency=color_res,
             text_only_control=t.verification.text_only_control,
             all_deterministic_passed=all_ok,
             max_pixel_error_ratio=fidelity_res.metrics.get("max_error_ratio"),
         )
         verified_tasks.append(t.model_copy(update={"verification": updated_ver}))
+
+    if verified_tasks:
+        with config.tasks_jsonl_path.open("w", encoding="utf-8", newline="\n") as f:
+            for vt in verified_tasks:
+                f.write(vt.model_dump_json() + "\n")
 
     prev_attempted: int | None = None
     prev_dropped: int | None = None

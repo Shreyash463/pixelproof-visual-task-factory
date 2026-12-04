@@ -80,8 +80,10 @@ def meta(request: Request) -> MetaResponse:
         models=models,
         counts={
             "tasks": len(state.tasks),
+            "standard_tasks": sum(1 for t in state.tasks if t.split == "standard"),
+            "hard_tasks": sum(1 for t in state.tasks if t.split == "hard"),
             "verified_tasks": verified_count,
-            "verified_checks_total": len(state.tasks) * 4,
+            "verified_checks_total": len(state.tasks) * 5,
             "models_evaluated": len(models),
         },
         evaluation_status=summary.get(

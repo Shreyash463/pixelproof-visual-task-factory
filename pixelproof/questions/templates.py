@@ -1,4 +1,4 @@
-"""Natural-language question templates with multiple paraphrases per question type."""
+"""Natural-language question templates with unambiguous phrasing per chart and question type."""
 
 from __future__ import annotations
 
@@ -9,12 +9,41 @@ from pixelproof.models import ChartSpec
 from pixelproof.questions.answers import AnswerResult
 
 
-def _series_phrase(spec: ChartSpec, series_idx: int, stacked_total: bool) -> str:
-    if spec.chart_type in (ChartType.BAR, ChartType.PIE_DONUT):
-        return ""
-    if stacked_total and spec.chart_type == ChartType.STACKED_BAR:
-        return "total combined value across all segments"
-    return f"'{spec.series[series_idx].name}'"
+def _entity_noun(spec: ChartSpec) -> str:
+    """Infer a natural, grammatical singular noun for the x-axis categories."""
+    if spec.categories:
+        first = spec.categories[0]
+        if first.startswith("Q") and "FY" in first:
+            return "quarter"
+        if first.startswith("Wk "):
+            return "week"
+        if first.isdigit() and len(first) == 4:
+            return "year"
+        if first in ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"):
+            return "month"
+    xl = spec.x_label.lower()
+    for key, noun in (
+        ("region", "region"),
+        ("ward", "ward"),
+        ("source", "power source"),
+        ("channel", "channel"),
+        ("state", "state"),
+        ("city", "city"),
+        ("issue", "issue category"),
+        ("sector", "sector"),
+        ("hub", "hub"),
+        ("corridor", "corridor"),
+        ("period", "period"),
+    ):
+        if key in xl:
+            return noun
+    return "category"
+
+
+def _plural_entity(entity: str) -> str:
+    if entity.endswith("y"):
+        return f"{entity[:-1]}ies"
+    return f"{entity}s"
 
 
 def format_question_text(
@@ -22,7 +51,7 @@ def format_question_text(
     question_type: QuestionType,
     answer_result: AnswerResult,
 ) -> str:
-    """Generate a natural-language question with phrasing varied deterministically by seed."""
+    """Generate an unambiguous natural-language question varied deterministically by seed."""
     rng = random.Random(spec.seed ^ 0x1B873593)
     plan = answer_result.plan
     cats = spec.categories
@@ -30,6 +59,8 @@ def format_question_text(
     cat_a = cats[plan.cat_idx_a] if cats else ""
     cat_b = cats[plan.cat_idx_b] if cats else ""
     unit_hint = "%" if spec.chart_type == ChartType.PIE_DONUT else spec.units
+    entity = _entity_noun(spec)
+    entities = _plural_entity(entity)
 
     if spec.chart_type == ChartType.SCATTER:
         return _format_scatter_question(rng, spec, question_type, answer_result)
@@ -37,80 +68,102 @@ def format_question_text(
     if question_type == QuestionType.VALUE_LOOKUP:
         if len(spec.series) > 1:
             templates = [
-                f"In the chart '{spec.title}', what is the {spec.y_label} value for {cat_a} in the {series_name} series (in {unit_hint})?",
-                f"Read the plotted value of {series_name} for {cat_a} (report in {unit_hint}).",
-                f"What value does {series_name} reach at {cat_a} ({unit_hint})?",
+                f"In the {series_name} series of '{spec.title}', what is the {spec.y_label} value for {cat_a} (in {unit_hint})?",
+                f"Read the plotted {series_name} value at {cat_a} (report in {unit_hint}).",
+                f"For {cat_a}, what value does the {series_name} series reach ({unit_hint})?",
             ]
         else:
             templates = [
-                f"What is the plotted value for {cat_a} in {unit_hint}?",
+                f"In '{spec.title}', what is the plotted value for {cat_a} (in {unit_hint})?",
                 f"According to the chart, what value is shown for {cat_a} ({unit_hint})?",
-                f"Read the value corresponding to {cat_a} in {unit_hint}.",
+                f"Read the plotted value corresponding to {cat_a} in {unit_hint}.",
             ]
         return rng.choice(templates)
 
     if question_type == QuestionType.SHARE_OF_TOTAL:
         templates = [
-            f"What percentage share of the total does '{cat_a}' represent?",
-            f"Looking at the slice proportions, what percent of the whole belongs to {cat_a}?",
-            f"Estimate the share of total (%) for {cat_a}.",
+            f"What percentage share of the total does {cat_a} represent?",
+            f"From the slice proportions in '{spec.title}', what percent of the whole belongs to {cat_a}?",
+            f"What is the share of total (%) shown for {cat_a}?",
         ]
         return rng.choice(templates)
 
     if question_type == QuestionType.COMPARISON:
-        scope = "overall total across segments" if plan.stacked_total_mode else (
-            f"for {series_name}" if len(spec.series) > 1 else ""
-        )
-        scope_str = f" {scope}" if scope else ""
+        if plan.stacked_total_mode:
+            scope_str = " in total combined bar height across all segments"
+        elif len(spec.series) > 1:
+            scope_str = f" in the {series_name} series"
+        else:
+            scope_str = ""
+
         if answer_result.answer_type == AnswerType.BOOLEAN:
             templates = [
-                f"Is {cat_a} strictly higher than {cat_b}{scope_str}?",
+                f"True or false: does {cat_a} have a strictly higher value than {cat_b}{scope_str}?",
+                f"Is {cat_a} strictly greater than {cat_b}{scope_str}?",
                 f"Does {cat_a} exceed {cat_b}{scope_str}?",
-                f"True or false: {cat_a} has a larger value than {cat_b}{scope_str}.",
             ]
         else:
             templates = [
-                f"Which category is higher{scope_str}: {cat_a} or {cat_b}?",
+                f"Which {entity} has the higher value{scope_str}: {cat_a} or {cat_b}?",
                 f"Between {cat_a} and {cat_b}, which shows the larger value{scope_str}?",
-                f"Compare {cat_a} and {cat_b}{scope_str} — which one is greater?",
+                f"Comparing {cat_a} and {cat_b}{scope_str}, which one is greater?",
             ]
         return rng.choice(templates)
 
     if question_type == QuestionType.ARGMAX_ARGMIN:
         extreme = "highest" if plan.find_max else "lowest"
-        scope = "total bar height across all segments" if plan.stacked_total_mode else (
-            f"in {series_name}" if len(spec.series) > 1 else ""
-        )
-        scope_str = f" {scope}" if scope else ""
-        templates = [
-            f"Which category has the {extreme} value{scope_str}?",
-            f"Identify the category showing the {extreme} level{scope_str}.",
-            f"From the plotted chart, which entry ranks {extreme}{scope_str}?",
-        ]
+        if plan.stacked_total_mode:
+            templates = [
+                f"Across all stacked segments combined, which {entity} has the {extreme} total bar height?",
+                f"Which {entity} reaches the {extreme} combined total across all segments?",
+            ]
+        elif len(spec.series) > 1:
+            templates = [
+                f"In the {series_name} series, which {entity} has the {extreme} value?",
+                f"For {series_name}, identify the {entity} with the {extreme} plotted value.",
+                f"Looking at {series_name} only, which {entity} ranks {extreme}?",
+            ]
+        else:
+            templates = [
+                f"Which {entity} has the {extreme} plotted value?",
+                f"Identify the {entity} showing the {extreme} value in '{spec.title}'.",
+                f"From the plotted chart, which {entity} ranks {extreme}?",
+            ]
         return rng.choice(templates)
 
     if question_type == QuestionType.RANK_K:
         ordinal = {2: "second", 3: "third"}.get(plan.rank_k, f"{plan.rank_k}th")
-        scope = "by total combined bar height" if plan.stacked_total_mode else (
-            f"within {series_name}" if len(spec.series) > 1 else ""
-        )
-        scope_str = f" {scope}" if scope else ""
-        templates = [
-            f"Which category has the {ordinal} highest value{scope_str}?",
-            f"If you rank all categories from highest to lowest{scope_str}, which one is {ordinal}?",
-            f"Identify the {ordinal}-largest category{scope_str}.",
-        ]
+        if plan.stacked_total_mode:
+            templates = [
+                f"By total combined bar height across all segments, which {entity} has the {ordinal}-highest total?",
+                f"Ranking every {entity} by its combined stacked total, which one is {ordinal}-highest?",
+                f"Which {entity} ranks {ordinal}-highest in total combined bar height?",
+            ]
+        elif len(spec.series) > 1:
+            templates = [
+                f"In the {series_name} series, which {entity} has the {ordinal}-highest value?",
+                f"For {series_name}, which {entity} ranks {ordinal}-highest?",
+                f"Within the {series_name} series, identify the {ordinal}-highest {entity}.",
+            ]
+        else:
+            templates = [
+                f"Which {entity} has the {ordinal}-highest value?",
+                f"Ranking all {entities} from highest to lowest, which one is {ordinal}?",
+                f"Identify the {entity} with the {ordinal}-highest value in '{spec.title}'.",
+            ]
         return rng.choice(templates)
 
     if question_type == QuestionType.DIFFERENCE:
-        scope = "total across segments" if plan.stacked_total_mode else (
-            f"in {series_name}" if len(spec.series) > 1 else ""
-        )
-        scope_str = f" {scope}" if scope else ""
+        if plan.stacked_total_mode:
+            scope_str = " in combined stacked total"
+        elif len(spec.series) > 1:
+            scope_str = f" in the {series_name} series"
+        else:
+            scope_str = ""
         templates = [
             f"What is the absolute difference between {cat_a} and {cat_b}{scope_str} (in {unit_hint})?",
             f"By how many {unit_hint} do {cat_a} and {cat_b} differ{scope_str}?",
-            f"Compute |{cat_a} - {cat_b}|{scope_str} in {unit_hint}.",
+            f"Calculate |{cat_a} - {cat_b}|{scope_str} in {unit_hint}.",
         ]
         return rng.choice(templates)
 
@@ -120,54 +173,82 @@ def format_question_text(
         if idx_start == idx_end:
             idx_end = (idx_start + 1) % len(cats)
         c1, c2 = cats[idx_start], cats[idx_end]
-        scope = f" for {series_name}" if len(spec.series) > 1 else ""
-        templates = [
-            f"What is the percentage change from {c1} to {c2}{scope}?",
-            f"By what percent did the value change between {c1} and {c2}{scope}?",
-            f"Calculate the percentage change going from {c1} to {c2}{scope}.",
-        ]
+        if len(spec.series) > 1:
+            templates = [
+                f"In the {series_name} series, what is the percentage change from {c1} to {c2}?",
+                f"For {series_name}, by what percent did the value change from {c1} to {c2}?",
+                f"Calculate the percentage change from {c1} to {c2} in {series_name}.",
+            ]
+        else:
+            templates = [
+                f"What is the percentage change from {c1} to {c2}?",
+                f"By what percent did the plotted value change from {c1} to {c2}?",
+                f"Calculate the percentage change going from {c1} to {c2}.",
+            ]
         return rng.choice(templates)
 
     if question_type == QuestionType.SUM_OR_TOTAL:
         if spec.chart_type == ChartType.STACKED_BAR:
             templates = [
                 f"What is the combined total for {cat_a} across all stacked segments (in {unit_hint})?",
-                f"Sum all segments for {cat_a} to find its total value in {unit_hint}.",
+                f"Sum every stacked segment for {cat_a} to find its total value in {unit_hint}.",
+            ]
+        elif len(spec.series) > 1:
+            templates = [
+                f"In the {series_name} series, what is the sum of {cat_a} and {cat_b} (in {unit_hint})?",
+                f"Add the values of {cat_a} and {cat_b} for {series_name} (report in {unit_hint}).",
             ]
         else:
-            scope = f" in {series_name}" if len(spec.series) > 1 else ""
             templates = [
-                f"What is the sum of {cat_a} and {cat_b}{scope} (in {unit_hint})?",
-                f"Add the values of {cat_a} and {cat_b}{scope} (report in {unit_hint}).",
+                f"What is the sum of {cat_a} and {cat_b} (in {unit_hint})?",
+                f"Add the plotted values of {cat_a} and {cat_b} (report in {unit_hint}).",
             ]
         return rng.choice(templates)
 
     if question_type == QuestionType.TREND_DIRECTION:
-        scope = f" for {series_name}" if len(spec.series) > 1 else ""
-        templates = [
-            f"Which description best matches the overall trend{scope} from {cats[0]} to {cats[-1]}?",
-            f"Looking strictly at the plotted data{scope} across all periods, how does the series move?",
-        ]
+        if len(spec.series) > 1:
+            templates = [
+                f"In the {series_name} series, which description best matches the overall trend from {cats[0]} to {cats[-1]}?",
+                f"Looking strictly at {series_name} from {cats[0]} to {cats[-1]}, how does the series move?",
+            ]
+        else:
+            templates = [
+                f"Which description best matches the overall trend from {cats[0]} to {cats[-1]}?",
+                f"Looking strictly at the plotted values from {cats[0]} to {cats[-1]}, how does the series move?",
+            ]
         return rng.choice(templates)
 
     if question_type == QuestionType.LARGEST_CHANGE_BETWEEN_PERIODS:
-        scope = f" in {series_name}" if len(spec.series) > 1 else ""
-        templates = [
-            f"Between which two consecutive periods does the largest magnitude change occur{scope}?",
-            f"Identify the adjacent period transition (e.g., '{cats[0]} to {cats[1]}') with the biggest jump or drop{scope}.",
-        ]
+        if len(spec.series) > 1:
+            templates = [
+                f"In the {series_name} series, between which two consecutive {entities} does the largest magnitude change occur?",
+                f"For {series_name}, identify the adjacent transition (e.g., '{cats[0]} to {cats[1]}') with the largest absolute change.",
+            ]
+        else:
+            templates = [
+                f"Between which two consecutive {entities} does the largest magnitude change occur?",
+                f"Identify the adjacent transition (e.g., '{cats[0]} to {cats[1]}') with the largest absolute change.",
+            ]
         return rng.choice(templates)
 
     # COUNT_ABOVE_THRESHOLD
     thresh = plan.threshold
     thresh_disp = int(thresh) if abs(thresh - round(thresh)) < 1e-6 else round(thresh, 2)
-    scope = "total bar heights" if plan.stacked_total_mode else (
-        f"values in {series_name}" if len(spec.series) > 1 else "plotted bars"
-    )
-    templates = [
-        f"How many categories have {scope} strictly greater than {thresh_disp} {unit_hint}?",
-        f"Count how many categories exceed the threshold of {thresh_disp} {unit_hint} ({scope}).",
-    ]
+    if plan.stacked_total_mode:
+        templates = [
+            f"How many {entities} have a combined stacked total strictly greater than {thresh_disp} {unit_hint}?",
+            f"Count how many {entities} exceed {thresh_disp} {unit_hint} in total stacked bar height.",
+        ]
+    elif len(spec.series) > 1:
+        templates = [
+            f"In the {series_name} series, how many {entities} have values strictly greater than {thresh_disp} {unit_hint}?",
+            f"For {series_name}, count how many {entities} exceed the threshold of {thresh_disp} {unit_hint}.",
+        ]
+    else:
+        templates = [
+            f"How many {entities} have plotted values strictly greater than {thresh_disp} {unit_hint}?",
+            f"Count how many {entities} exceed the threshold of {thresh_disp} {unit_hint}.",
+        ]
     return rng.choice(templates)
 
 
@@ -183,24 +264,24 @@ def _format_scatter_question(
     if question_type == QuestionType.VALUE_LOOKUP:
         kind = "maximum" if plan.find_max else "minimum"
         return rng.choice([
-            f"In the scatter plot, what is the {kind} {spec.y_label} value among points in {series_name}?",
-            f"Find the {kind} y-axis value plotted for {series_name} (in {spec.units}).",
+            f"In the {series_name} series of the scatter plot, what is the {kind} {spec.y_label} value (in {spec.units})?",
+            f"Find the {kind} y-axis value plotted for {series_name} (report in {spec.units}).",
         ])
     if question_type == QuestionType.COMPARISON:
         if answer_result.answer_type == AnswerType.BOOLEAN:
-            return f"Does {series_name} reach a higher maximum {spec.y_label} than {other_name}?"
+            return f"Does {series_name} reach a strictly higher maximum {spec.y_label} than {other_name}?"
         return f"Between {series_name} and {other_name}, which series reaches a higher maximum {spec.y_label}?"
     if question_type == QuestionType.ARGMAX_ARGMIN:
         kind = "highest" if plan.find_max else "lowest"
         return f"Which series contains the single point with the {kind} {spec.y_label}?"
     if question_type == QuestionType.DIFFERENCE:
-        return f"What is the vertical spread (maximum minus minimum {spec.y_label}) within {series_name} (in {spec.units})?"
+        return f"For the {series_name} series, what is the vertical spread (maximum minus minimum {spec.y_label}) in {spec.units}?"
     if question_type == QuestionType.SUM_OR_TOTAL:
         return "How many total data points are plotted across all series in the scatter chart?"
     if question_type == QuestionType.COUNT_ABOVE_THRESHOLD:
         thresh = int(plan.threshold) if abs(plan.threshold - round(plan.threshold)) < 1e-6 else round(plan.threshold, 2)
-        return f"How many points in {series_name} have a {spec.y_label} strictly greater than {thresh} {spec.units}?"
-    return f"What is the overall correlation direction between {spec.x_label} and {spec.y_label} for {series_name}?"
+        return f"In the {series_name} series, how many points have a {spec.y_label} strictly greater than {thresh} {spec.units}?"
+    return f"In the {series_name} series, what is the overall correlation direction between {spec.x_label} and {spec.y_label}?"
 
 
 def build_alt_text(spec: ChartSpec) -> str:

@@ -85,6 +85,35 @@ def test_api_endpoints_and_security(small_dataset) -> None:
         assert f"images/{tasks[0].image_filename}" in names
 
 
+def test_api_split_filters(small_dataset) -> None:
+    from pixelproof.validation.pipeline import generate_hard_split
+
+    cfg, _, _ = small_dataset
+    generate_hard_split(cfg, master_seed=888111, target_count=4)
+    run_evaluation_pipeline(cfg, use_mock=True, secondary_limit=8)
+    generate_summary_and_report(cfg)
+
+    app = create_app(cfg)
+    client = TestClient(app)
+
+    meta = client.get("/api/meta").json()
+    assert meta["counts"]["standard_tasks"] == 12
+    assert meta["counts"]["hard_tasks"] == 4
+    assert meta["counts"]["tasks"] == 16
+
+    hard_list = client.get("/api/tasks?split=hard").json()
+    assert hard_list["total"] == 4
+    assert all(item["split"] == "hard" for item in hard_list["items"])
+
+    std_list = client.get("/api/tasks?split=standard").json()
+    assert std_list["total"] == 12
+    assert all(item["split"] == "standard" for item in std_list["items"])
+
+    r_fail_hard = client.get("/api/results/failures?split=hard")
+    assert r_fail_hard.status_code == 200
+    assert all(item["split"] == "hard" for item in r_fail_hard.json()["items"])
+
+
 def test_evaluate_one_rate_limit_429(small_dataset, monkeypatch) -> None:
     cfg, tasks, _ = small_dataset
     # Give a dummy key so live path is attempted, and mock GeminiAdapter to avoid network

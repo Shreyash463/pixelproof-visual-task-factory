@@ -95,7 +95,7 @@ class GeminiAdapter(ModelAdapter):
         rpm_limit: int = DEFAULT_RPM_LIMIT,
     ) -> None:
         self.model_name = model_name
-        self._client = genai.Client(api_key=api_key, http_options={"timeout": 45000})
+        self._client = genai.Client(api_key=api_key, http_options={"timeout": 75000})
         self._limiter = TokenBucketLimiter(rpm=rpm_limit)
 
     def answer(self, image_bytes: bytes | None, prompt: str) -> RawResponse:

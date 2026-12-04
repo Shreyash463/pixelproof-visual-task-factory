@@ -1,4 +1,4 @@
-"""Zero-ML pixel-based chart reader for verifying render fidelity and recomputing answers."""
+"""Non-ML pixel-based chart reader for verifying render fidelity and recomputing answers."""
 
 from __future__ import annotations
 
