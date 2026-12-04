@@ -154,12 +154,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ meta, heroTasks }) => 
           </div>
 
           <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.08]">
-            We write the questions AI can&apos;t cheat on.
+            We write the questions AI can’t cheat on.
           </h1>
 
           <p className="max-w-2xl text-base sm:text-lg text-lab-muted leading-relaxed">
-            PixelProof generates synthetic business charts with provably correct answers, verifies
-            every pixel without ML, and measures where frontier multimodal models fail.
+            PixelProof generates synthetic business charts with provably correct answers, re-reads
+            the plotted values directly from the image pixels with a non-ML checker, and measures
+            where frontier multimodal models fail.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -187,6 +188,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ meta, heroTasks }) => 
               >
                 {meta ? meta.counts.tasks : "—"}
               </div>
+              {meta?.counts.hard_tasks ? (
+                <div className="font-mono text-[10px] text-lab-muted">
+                  {meta.counts.standard_tasks ?? meta.counts.tasks - meta.counts.hard_tasks} std +{" "}
+                  {meta.counts.hard_tasks} hard
+                </div>
+              ) : null}
             </div>
             <div>
               <div className="flex items-center gap-1.5 text-xs font-medium text-lab-muted">

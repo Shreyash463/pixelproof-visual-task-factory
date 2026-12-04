@@ -17,7 +17,7 @@ const BRIEF_MAPPING = [
   },
   {
     req: "Independent answer verification",
-    impl: "Four deterministic gates: (1) zero-ML pixel reader re-extracting values from PNG pixels, (2) recomputing answers from pixel values, (3) a separate differential answer solver, and (4) uniqueness/margin checks.",
+    impl: "Five deterministic gates: (1) non-ML pixel checker that re-reads plotted values directly from the PNG image, (2) recomputing answers from pixel-recovered values, (3) a separate differential answer solver, (4) uniqueness/margin checks, and (5) name_color_consistency checks.",
   },
   {
     req: "Text-only control baseline",
@@ -110,7 +110,7 @@ export const MethodologyAndDataset: React.FC<MethodologyProps> = ({ summary }) =
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs text-lab-muted">
           <div>
             <strong className="text-white font-display">PixelProof</strong> — Synthetic charts.
-            Provable answers. Real model failures.
+            Provable answers. Real model failures. • MIT License © 2026 Shreyash Dixit
           </div>
           <div className="font-mono">Innodata AI Hackathon 2026 • Track 2: Visual Task Factory</div>
         </div>

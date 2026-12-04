@@ -42,6 +42,7 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export interface TaskFilterParams {
+  split?: string;
   chart_type?: string;
   question_type?: string;
   difficulty?: string;
@@ -56,6 +57,7 @@ export const apiClient = {
 
   listTasks: (params: TaskFilterParams = {}) => {
     const qs = new URLSearchParams();
+    if (params.split) qs.set("split", params.split);
     if (params.chart_type) qs.set("chart_type", params.chart_type);
     if (params.question_type) qs.set("question_type", params.question_type);
     if (params.difficulty) qs.set("difficulty", params.difficulty);
@@ -72,9 +74,10 @@ export const apiClient = {
 
   getSummary: () => fetchJson<SummaryResponse>("/api/results/summary"),
 
-  getFailures: (model?: string, limit = 18) => {
+  getFailures: (model?: string, limit = 18, split?: string) => {
     const qs = new URLSearchParams({ limit: String(limit) });
     if (model) qs.set("model", model);
+    if (split) qs.set("split", split);
     return fetchJson<FailuresResponse>(`/api/results/failures?${qs.toString()}`);
   },
 

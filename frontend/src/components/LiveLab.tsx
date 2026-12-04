@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { CheckCircle2, Sparkles, Wand2, XCircle } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { CheckCircle2, Clock, Sparkles, Wand2, XCircle } from "lucide-react";
 import { ApiError, apiClient } from "../api/client";
 import type { EvaluateOneResponse, GenerateTaskResponse, MetaResponse } from "../types/api";
 import { LabButton } from "./InteractiveEffects";
@@ -20,7 +20,20 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
 
   const [evalRes, setEvalRes] = useState<EvaluateOneResponse | null>(null);
   const [evalLoading, setEvalLoading] = useState(false);
+  const [evalElapsedMs, setEvalElapsedMs] = useState(0);
   const [evalError, setEvalError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!evalLoading) {
+      setEvalElapsedMs(0);
+      return;
+    }
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      setEvalElapsedMs(performance.now() - start);
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [evalLoading]);
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -225,6 +238,9 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
                     ["answer_recomputed", task.verification.answer_recomputed],
                     ["differential_check", task.verification.differential_check],
                     ["uniqueness_and_margin", task.verification.uniqueness_and_margin],
+                    ...(task.verification.name_color_consistency
+                      ? ([["name_color_consistency", task.verification.name_color_consistency]] as const)
+                      : []),
                   ] as const
                 ).map(([name, chk]) => (
                   <div key={name} className="flex items-start gap-2 text-xs">
@@ -249,9 +265,21 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
                   disabled={evalLoading}
                   onClick={handleEvaluateLive}
                 >
-                  <Sparkles className="h-4 w-4 text-lab-orangeBright" aria-hidden="true" />
-                  {evalLoading ? "Querying Gemini…" : "Ask Gemini live"}
+                  {evalLoading ? (
+                    <Clock className="h-4 w-4 text-lab-orangeBright animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles className="h-4 w-4 text-lab-orangeBright" aria-hidden="true" />
+                  )}
+                  {evalLoading
+                    ? `Querying Gemini… ${(evalElapsedMs / 1000).toFixed(1)}s`
+                    : "Ask Gemini live"}
                 </LabButton>
+
+                {evalLoading && (
+                  <p className="font-mono text-[11px] text-lab-muted text-center">
+                    Elapsed: {(evalElapsedMs / 1000).toFixed(1)}s — awaiting multimodal JSON response
+                  </p>
+                )}
 
                 {evalError && <p className="text-xs text-lab-orangeBright">{evalError}</p>}
 
@@ -276,6 +304,13 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
               </div>
             </div>
           </div>
+        )}
+        {!task && !genLoading && !genError && (
+          <p className="mt-3 font-mono text-xs text-lab-muted">
+            Click <strong className="text-white">Generate &amp; Verify</strong> above to render a
+            fresh deterministic chart, re-read its plotted values from the PNG pixels, and run a
+            live Gemini comparison.
+          </p>
         )}
       </div>
     </section>

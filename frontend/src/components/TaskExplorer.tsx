@@ -10,6 +10,7 @@ interface TaskExplorerProps {
 }
 
 export const TaskExplorer: React.FC<TaskExplorerProps> = ({ meta }) => {
+  const [split, setSplit] = useState<string>("");
   const [chartType, setChartType] = useState("");
   const [questionType, setQuestionType] = useState("");
   const [difficulty, setDifficulty] = useState("");
@@ -34,6 +35,7 @@ export const TaskExplorer: React.FC<TaskExplorerProps> = ({ meta }) => {
     setError(null);
     apiClient
       .listTasks({
+        split: split || undefined,
         chart_type: chartType || undefined,
         question_type: questionType || undefined,
         difficulty: difficulty || undefined,
@@ -57,7 +59,7 @@ export const TaskExplorer: React.FC<TaskExplorerProps> = ({ meta }) => {
     return () => {
       cancelled = true;
     };
-  }, [chartType, questionType, difficulty, challenge, search, offset]);
+  }, [split, chartType, questionType, difficulty, challenge, search, offset]);
 
   const openModalAt = (idx: number) => {
     const task = items[idx];
@@ -85,9 +87,38 @@ export const TaskExplorer: React.FC<TaskExplorerProps> = ({ meta }) => {
             Task Explorer
           </h2>
         </div>
-        <p className="font-mono text-xs text-lab-muted" aria-live="polite">
-          Showing {items.length} of {total} matching tasks
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-xl border border-lab-border bg-lab-surface p-1 text-xs font-mono" role="group" aria-label="Dataset split filter">
+            {(
+              [
+                { val: "", label: `All (${meta?.counts.tasks ?? total})` },
+                { val: "standard", label: `Standard (${meta?.counts.standard_tasks ?? "—"})` },
+                { val: "hard", label: `Hard (${meta?.counts.hard_tasks ?? "—"})` },
+              ] as const
+            ).map((opt) => {
+              const active = split === opt.val;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setSplit(opt.val);
+                    setOffset(0);
+                  }}
+                  className={`rounded-lg px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-blueBright ${
+                    active ? "bg-lab-blue text-white font-semibold" : "text-lab-muted hover:text-white"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="font-mono text-xs text-lab-muted" aria-live="polite">
+            Showing {items.length} of {total}
+          </p>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-3 rounded-2xl border border-lab-border bg-lab-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -238,9 +269,16 @@ export const TaskExplorer: React.FC<TaskExplorerProps> = ({ meta }) => {
               </div>
               <div className="mt-3 flex items-center justify-between gap-2 font-mono text-[11px]">
                 <span className="text-lab-blueBright">{t.task_id}</span>
-                <span className="rounded bg-lab-card px-2 py-0.5 text-slate-300 border border-lab-border">
-                  {t.difficulty}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {t.split === "hard" && (
+                    <span className="rounded bg-lab-orange/20 px-1.5 py-0.5 text-[10px] text-lab-orangeBright border border-lab-orange/40">
+                      hard split
+                    </span>
+                  )}
+                  <span className="rounded bg-lab-card px-2 py-0.5 text-slate-300 border border-lab-border">
+                    {t.difficulty}
+                  </span>
+                </div>
               </div>
               <p className="mt-1.5 text-sm font-medium text-white line-clamp-2">{t.question}</p>
               <div className="mt-2 flex flex-wrap gap-1">

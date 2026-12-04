@@ -91,7 +91,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
             </h3>
             {task && (
               <p className="mt-1 font-mono text-xs text-lab-muted">
-                {task.chart_type} • {task.question_type} • {task.difficulty} • tier:{" "}
+                {task.split ?? "standard"} • {task.chart_type} • {task.question_type} •{" "}
+                {task.difficulty} • tier:{" "}
                 <span className="text-emerald-300">{task.verification.verification_tier}</span>
               </p>
             )}
@@ -193,6 +194,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       ["answer_recomputed", task.verification.answer_recomputed],
                       ["differential_check", task.verification.differential_check],
                       ["uniqueness_margin", task.verification.uniqueness_and_margin],
+                      ...(task.verification.name_color_consistency
+                        ? ([["name_color_ok", task.verification.name_color_consistency]] as const)
+                        : []),
                     ] as const
                   ).map(([label, chk]) => (
                     <div key={label} className="flex items-center gap-1 text-slate-200">

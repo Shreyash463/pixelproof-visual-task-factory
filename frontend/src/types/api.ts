@@ -16,6 +16,8 @@ export interface MetaResponse {
   models: ModelCoverageItem[];
   counts: {
     tasks: number;
+    standard_tasks?: number;
+    hard_tasks?: number;
     verified_tasks: number;
     verified_checks_total: number;
     models_evaluated: number;
@@ -26,6 +28,7 @@ export interface MetaResponse {
 
 export interface TaskSummary {
   task_id: string;
+  split?: string;
   chart_type: string;
   question_type: string;
   answer_type: string;
@@ -65,6 +68,7 @@ export interface VerificationRecord {
   answer_recomputed: VerificationCheckResult;
   differential_check: VerificationCheckResult;
   uniqueness_and_margin: VerificationCheckResult;
+  name_color_consistency?: VerificationCheckResult | null;
   text_only_control: VerificationCheckResult | null;
   all_deterministic_passed: boolean;
   max_pixel_error_ratio: number | null;
@@ -98,6 +102,7 @@ export interface ChartSpec {
 
 export interface Task {
   task_id: string;
+  split?: string;
   seed: number;
   spec_hash: string;
   chart_type: string;
@@ -147,9 +152,45 @@ export interface AccuracyWithCI {
 
 export interface ChallengePenaltyRow {
   challenge: string;
+  with_count?: number;
+  without_count?: number;
   with_challenge: AccuracyWithCI;
   without_challenge: AccuracyWithCI;
   penalty_percentage_points: number;
+  diff_ci_low_pp?: number;
+  diff_ci_high_pp?: number;
+  is_significant?: boolean;
+  significance_label?: string;
+}
+
+export interface SplitBreakdown {
+  overall: AccuracyWithCI;
+  image_required_core: AccuracyWithCI;
+  by_chart_type: Record<string, AccuracyWithCI>;
+  by_question_type: Record<string, AccuracyWithCI>;
+  by_difficulty: Record<string, AccuracyWithCI>;
+  challenge_penalties: ChallengePenaltyRow[];
+}
+
+export interface DisagreementPrediction {
+  model?: string;
+  parsed_answer: string | number | boolean | null;
+  is_correct: boolean;
+  parse_failed: boolean;
+  latency_ms: number;
+}
+
+export interface DisagreementItem {
+  task_id: string;
+  split: string;
+  chart_type: string;
+  question_type: string;
+  difficulty: string;
+  challenges: string[];
+  question: string;
+  reference_answer: string | number | boolean;
+  image_url: string;
+  predictions: Record<string, DisagreementPrediction> | DisagreementPrediction[];
 }
 
 export interface FailureExample {
@@ -183,6 +224,9 @@ export interface ModelSummary {
   by_chart_type: Record<string, AccuracyWithCI>;
   by_question_type: Record<string, AccuracyWithCI>;
   by_difficulty: Record<string, AccuracyWithCI>;
+  by_split?: Record<string, AccuracyWithCI>;
+  by_split_image_core?: Record<string, AccuracyWithCI>;
+  split_breakdowns?: Record<string, SplitBreakdown>;
   challenge_penalties: ChallengePenaltyRow[];
   top_failure_modes: FailureModeGroup[];
   avg_latency_ms: number;
@@ -197,6 +241,7 @@ export interface SummaryResponse {
     total_tasks: number;
     tasks_with_challenges?: number;
     challenge_ratio?: number;
+    by_split?: Record<string, number>;
     by_chart_type?: Record<string, number>;
     by_question_type?: Record<string, number>;
     by_difficulty?: Record<string, number>;
@@ -226,12 +271,25 @@ export interface SummaryResponse {
     };
     image_required_core_count: number;
     solved_without_image_count: number;
+    by_split?: Record<
+      string,
+      {
+        covered: number;
+        total_tasks: number;
+        accuracy_ci: AccuracyWithCI;
+        image_required_core_count: number;
+        solved_without_image_count: number;
+      }
+    >;
   };
   models: Record<string, ModelSummary>;
+  disagreements?: DisagreementItem[];
+  combined_failure_modes?: FailureModeGroup[];
 }
 
 export interface FailureItem {
   task_id: string;
+  split?: string;
   model: string;
   chart_type: string;
   question_type: string;

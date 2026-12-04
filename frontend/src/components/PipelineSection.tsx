@@ -15,7 +15,7 @@ const STEPS = [
   { key: "spec", title: "1. Spec", subtitle: "Deterministic ChartSpec JSON" },
   { key: "render", title: "2. Render", subtitle: "Fixed-seed Agg PNG raster" },
   { key: "question", title: "3. Question", subtitle: "Pure spec-derived answer & rationale" },
-  { key: "verify", title: "4. Verify", subtitle: "Zero-ML pixel reader & differential" },
+  { key: "verify", title: "4. Verify", subtitle: "Pixel re-read, differential & name-color gates" },
   { key: "evaluate", title: "5. Evaluate", subtitle: "Model prediction vs provable truth" },
 ] as const;
 
@@ -24,14 +24,14 @@ export const PipelineSection: React.FC<PipelineSectionProps> = ({ sampleTask }) 
   const containerRef = useRef<HTMLElement | null>(null);
   const [activeStep, setActiveStep] = useState(0);
 
+  // Advance stages smoothly on scroll through section without ScrollTrigger pin gaps
   useEffect(() => {
     if (reducedMotion || !containerRef.current) return;
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: containerRef.current,
-        start: "top 18%",
-        end: "+=1100",
-        pin: true,
+        start: "top 65%",
+        end: "bottom 35%",
         scrub: true,
         onUpdate: (self) => {
           const next = Math.min(4, Math.floor(self.progress * 5));
@@ -94,7 +94,17 @@ export const PipelineSection: React.FC<PipelineSectionProps> = ({ sampleTask }) 
 
           <div className="lg:col-span-8 rounded-2xl border border-lab-border bg-lab-card p-6 min-h-[340px] flex flex-col justify-between">
             {!task ? (
-              <div className="text-sm text-lab-muted">Loading real pipeline example…</div>
+              <div className="space-y-4">
+                <div className="font-mono text-xs text-lab-blueBright">
+                  Stage Preview • {STEPS[activeStep]?.title}
+                </div>
+                <div className="rounded-xl bg-lab-bg p-4 border border-lab-border space-y-2 text-xs font-mono text-slate-300">
+                  <div>{STEPS[activeStep]?.subtitle}</div>
+                  <div className="text-lab-muted">
+                    Fetching live verified trace from <code className="text-white">/api/tasks</code>…
+                  </div>
+                </div>
+              </div>
             ) : activeStep === 0 ? (
               <div className="space-y-3">
                 <div className="font-mono text-xs text-lab-blueBright">
@@ -155,6 +165,9 @@ export const PipelineSection: React.FC<PipelineSectionProps> = ({ sampleTask }) 
                     ["answer_recomputed", task.verification.answer_recomputed],
                     ["differential_check", task.verification.differential_check],
                     ["uniqueness_and_margin", task.verification.uniqueness_and_margin],
+                    ...(task.verification.name_color_consistency
+                      ? ([["name_color_consistency", task.verification.name_color_consistency]] as const)
+                      : []),
                   ].map(([name, chk]) => {
                     const check = typeof chk === "string" ? null : chk;
                     if (!check) return null;

@@ -83,7 +83,7 @@ export const App: React.FC = () => {
       .catch(() => {});
 
     setResultsLoading(true);
-    Promise.all([apiClient.getSummary(), apiClient.getFailures(undefined, 12)])
+    Promise.all([apiClient.getSummary(), apiClient.getFailures(undefined, 24)])
       .then(([sumRes, failRes]) => {
         if (cancelled) return;
         setSummary(sumRes);

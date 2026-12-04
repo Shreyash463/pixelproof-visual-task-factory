@@ -10,6 +10,7 @@ describe("apiClient", () => {
     vi.stubGlobal("fetch", mockFetch);
 
     const res = await apiClient.listTasks({
+      split: "hard",
       chart_type: "bar",
       difficulty: "hard",
       q: "revenue",
@@ -18,9 +19,24 @@ describe("apiClient", () => {
     });
     expect(res.total).toBe(0);
     const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("split=hard");
     expect(calledUrl).toContain("chart_type=bar");
     expect(calledUrl).toContain("difficulty=hard");
     expect(calledUrl).toContain("q=revenue");
+    vi.unstubAllGlobals();
+  });
+
+  it("constructs split parameter for getFailures", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ total: 0, items: [] }),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await apiClient.getFailures("gemini-3.1-flash-lite", 12, "hard");
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("model=gemini-3.1-flash-lite");
+    expect(calledUrl).toContain("split=hard");
     vi.unstubAllGlobals();
   });
 
