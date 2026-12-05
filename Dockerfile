@@ -20,8 +20,8 @@ COPY data/ ./data/
 COPY docs/ ./docs/
 COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 
-# Ensure full image set is present if a slim sample was committed
-RUN python -c "from pathlib import Path; imgs = list(Path('data/images').glob('pp_*.png')); print('Images present:', len(imgs)); import subprocess; subprocess.check_call(['python', '-m', 'pixelproof', 'generate']) if len(imgs) < 200 else None"
+# Ensure full 312-task image set (216 standard + 96 hard) is present if needed
+RUN python -c "from pathlib import Path; import subprocess; imgs = list(Path('data/images').glob('pp_*.png')); print('Images present:', len(imgs)); subprocess.check_call(['python', '-m', 'pixelproof', 'generate']) if len(imgs) < 216 else None; subprocess.check_call(['python', '-m', 'pixelproof', 'generate', '--hard-only']) if len(list(Path('data/images').glob('pp_*.png'))) < 312 else None"
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \

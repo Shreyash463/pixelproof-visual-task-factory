@@ -96,9 +96,9 @@ def get_config(project_root: Path | None = None) -> AppConfig:
     allowed_origins = tuple(o.strip() for o in origins_raw.split(",") if o.strip())
 
     try:
-        daily_cap = int(os.environ.get("LIVE_EVAL_DAILY_CAP", "30"))
+        daily_cap = int(os.environ.get("LIVE_EVAL_DAILY_CAP", "20"))
     except ValueError:
-        daily_cap = 30
+        daily_cap = 20
 
     try:
         rpm_limit = int(os.environ.get("EVAL_RPM_LIMIT", "12"))

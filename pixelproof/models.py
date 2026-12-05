@@ -208,6 +208,9 @@ class EvaluateOneResponse(BaseModel):
 
     task_id: str
     model: str
+    requested_model: str | None = None
+    answered_by_model: str | None = None
+    fallback_used: bool = False
     source: str  # "live" or "cached"
     raw_text: str
     parsed_answer: str | float | bool | None

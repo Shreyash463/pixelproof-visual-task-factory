@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from pixelproof import __version__
 from pixelproof.constants import (
     DATASET_VERSION,
+    MIN_TASKS_FOR_COMPARISON,
     ChallengeType,
     ChartType,
     Difficulty,
@@ -29,6 +30,7 @@ class ModelCoverageItem(BaseModel):
     coverage: int
     target_coverage: int
     status: str
+    is_probe: bool = False
 
 
 class MetaResponse(BaseModel):
@@ -40,7 +42,9 @@ class MetaResponse(BaseModel):
     difficulties: list[str]
     models: list[ModelCoverageItem]
     counts: dict[str, int]
+    comparison_threshold: int = MIN_TASKS_FOR_COMPARISON
     evaluation_status: str
+    evaluation_status_detail: str = ""
     live_eval_remaining: int
 
 
@@ -66,10 +70,21 @@ def meta(request: Request) -> MetaResponse:
             coverage=int(m.get("coverage", 0)),
             target_coverage=int(m.get("target_coverage", len(state.tasks))),
             status=m.get("status", "partial"),
+            is_probe=bool(m.get("is_probe", int(m.get("coverage", 0)) < MIN_TASKS_FOR_COMPARISON)),
         )
         for m_name, m in models_dict.items()
     ]
+    compared_count = sum(1 for m in models if not m.is_probe)
+    probe_count = sum(1 for m in models if m.is_probe)
     verified_count = sum(1 for t in state.tasks if t.verification.all_deterministic_passed)
+    eval_status = summary.get(
+        "evaluation_status",
+        "evaluation_pending_key" if not state.config.gemini_api_key else "not_evaluated",
+    )
+    eval_detail = summary.get(
+        "evaluation_status_detail",
+        "No model evaluations recorded yet." if not models else "",
+    )
     return MetaResponse(
         dataset_version=summary.get("dataset_version", DATASET_VERSION),
         generated_at=summary.get("generated_at_utc"),
@@ -84,11 +99,12 @@ def meta(request: Request) -> MetaResponse:
             "hard_tasks": sum(1 for t in state.tasks if t.split == "hard"),
             "verified_tasks": verified_count,
             "verified_checks_total": len(state.tasks) * 5,
-            "models_evaluated": len(models),
+            "models_evaluated": compared_count,
+            "models_compared": compared_count,
+            "probe_runs": probe_count,
         },
-        evaluation_status=summary.get(
-            "evaluation_status",
-            "evaluation_pending_key" if not state.config.gemini_api_key else "not_evaluated",
-        ),
+        comparison_threshold=int(summary.get("comparison_threshold", MIN_TASKS_FOR_COMPARISON)),
+        evaluation_status=eval_status,
+        evaluation_status_detail=eval_detail,
         live_eval_remaining=state.quota_tracker.remaining_daily(),
     )

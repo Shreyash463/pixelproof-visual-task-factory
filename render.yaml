@@ -10,6 +10,6 @@ services:
       - key: EVAL_MODELS
         sync: false
       - key: LIVE_EVAL_DAILY_CAP
-        value: "30"
+        value: "20"
       - key: ALLOWED_ORIGINS
         sync: false

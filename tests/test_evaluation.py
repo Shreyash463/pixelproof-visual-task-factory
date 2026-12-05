@@ -201,3 +201,57 @@ def test_newcombe_diff_ci_mark_stale_and_disagreements(small_dataset) -> None:
     assert marked >= 2
     reloaded = load_existing_records(cfg.results_dir / "mock-flash-lite.jsonl")
     assert (stale_id, "image") not in reloaded
+
+
+def test_paired_comparison_probe_threshold_and_choice_text() -> None:
+    from datetime import UTC, datetime
+
+    from pixelproof.constants import MIN_TASKS_FOR_COMPARISON
+    from pixelproof.evaluation.stats import (
+        compute_paired_comparisons,
+        format_answer_with_choice,
+        mcnemar_exact_p,
+        newcombe_paired_ci,
+    )
+    from pixelproof.models import ChoiceOption, ModelPredictionRecord
+
+    assert MIN_TASKS_FOR_COMPARISON == 30
+
+    # Worked paired example: n=40, both_right=24, only_a=10, only_b=2, both_wrong=4
+    # acc_a = 34/40 = 85.0%, acc_b = 26/40 = 65.0%, diff = +20.0 pp, McNemar b=10 vs c=2
+    diff_pp, lo_pp, hi_pp, p_val = newcombe_paired_ci(both_right=24, only_a=10, only_b=2, both_wrong=4)
+    assert diff_pp == 20.0
+    assert lo_pp > 0.0 and hi_pp > lo_pp
+    assert p_val == mcnemar_exact_p(10, 2)
+    assert p_val < 0.05
+
+    # Synthetic 36 tasks -> paired comparison included (>=30), 8-task probe excluded (<30)
+    task_objs = [
+        build_and_verify_single_task(41000 + i * 19, ChartType.BAR, QuestionType.VALUE_LOOKUP, Difficulty.EASY)[0]
+        for i in range(36)
+    ]
+    task_map = {t.task_id: t for t in task_objs}
+    core_ids = set(task_map.keys())
+    now = datetime.now(UTC).isoformat()
+
+    def _rec(tid: str, model: str, ok: bool) -> ModelPredictionRecord:
+        return ModelPredictionRecord(
+            task_id=tid, model=model, mode="image", prompt_version="v1.0",
+            raw_text="{}", parsed_answer=10, is_correct=ok, timestamp_utc=now,
+        )
+
+    records_by_model = {
+        "model-a": [_rec(t.task_id, "model-a", i % 5 != 0) for i, t in enumerate(task_objs)],
+        "model-b": [_rec(t.task_id, "model-b", i % 2 == 0) for i, t in enumerate(task_objs)],
+        "probe-model": [_rec(t.task_id, "probe-model", True) for t in task_objs[:8]],
+    }
+    pairs = compute_paired_comparisons(records_by_model, task_map, core_ids)
+    assert len(pairs) == 1
+    assert pairs[0]["model_a"] == "model-a" and pairs[0]["model_b"] == "model-b"
+    assert pairs[0]["image_core_shared"]["n_common"] == 36
+
+    # Choice formatting helper
+    choices = [ChoiceOption(label="A", text="62"), ChoiceOption(label="D", text="87")]
+    assert format_answer_with_choice("D", choices) == "D (87)"
+    assert format_answer_with_choice("a", choices) == "A (62)"
+    assert format_answer_with_choice(42, []) == "42"

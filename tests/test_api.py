@@ -136,3 +136,62 @@ def test_evaluate_one_rate_limit_429(small_dataset, monkeypatch) -> None:
     r3 = client.post("/api/evaluate-one", json={"task_id": tid, "model": "gemini-3.5-flash-lite"})
     assert r3.status_code == 429
     assert "quota" in r3.json()["detail"].lower() or "rate limit" in r3.json()["detail"].lower()
+
+
+def test_grouped_failures_and_live_lab_transparency(small_dataset, monkeypatch) -> None:
+    from dataclasses import replace
+
+    from pixelproof.evaluation.adapters.base import RawResponse
+
+    cfg, tasks, _ = small_dataset
+    run_evaluation_pipeline(cfg, use_mock=True, secondary_limit=12)
+    generate_summary_and_report(cfg)
+
+    # Probe threshold (<30) flags mock models as probe runs cleanly in /api/meta
+    app = create_app(cfg)
+    client = TestClient(app)
+    meta = client.get("/api/meta").json()
+    assert meta["comparison_threshold"] == 30
+    assert meta["counts"]["probe_runs"] == 2
+    assert meta["counts"]["models_compared"] == 0
+
+    # Grouped failures + question_type/offset + MCQ choice text fields
+    r_fail = client.get("/api/results/failures?limit=5&offset=0")
+    assert r_fail.status_code == 200
+    body = r_fail.json()
+    assert "grouped_items" in body and "grouped_total" in body
+    for grp in body["grouped_items"]:
+        assert len(grp["failed_models"]) >= 1
+        assert grp["reference_answer_text"]
+
+    # Live Lab fallback transparency (requested X -> answered by Y)
+    calls: list[str] = []
+
+    def fake_answer(self, img, prompt):
+        calls.append(self.model_name)
+        if len(calls) == 1:
+            return RawResponse(text="", latency_ms=15.0, error="429 RESOURCE_EXHAUSTED", quota_exhausted=True)
+        return RawResponse(text='{"answer": 100}', latency_ms=25.0)
+
+    live_cfg = replace(cfg, gemini_api_key="dummy-key", live_eval_daily_cap=20)
+    monkeypatch.setattr("pixelproof.api.routes.lab.discover_models", lambda *a, **kw: ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"))
+    monkeypatch.setattr("pixelproof.api.routes.lab.GeminiAdapter.answer", fake_answer)
+    live_client = TestClient(create_app(live_cfg))
+
+    gen_tid = live_client.post("/api/generate", json={"seed": 771122, "chart_type": "bar"}).json()["task"]["task_id"]
+    r_fb = live_client.post("/api/evaluate-one", json={"task_id": gen_tid})
+    assert r_fb.status_code == 200
+    res_json = r_fb.json()
+    assert res_json["requested_model"] == "gemini-3.5-flash-lite"
+    assert res_json["answered_by_model"] == "gemini-3.1-flash-lite"
+    assert res_json["fallback_used"] is True
+    assert "quota" in res_json["note"].lower()
+
+    # App startup with missing GEMINI_API_KEY starts cleanly & returns friendly 503 for uncached live eval
+    no_key_cfg = replace(cfg, gemini_api_key=None)
+    nk_client = TestClient(create_app(no_key_cfg))
+    assert nk_client.get("/api/health").status_code == 200
+    nk_tid = nk_client.post("/api/generate", json={"seed": 771133, "chart_type": "bar"}).json()["task"]["task_id"]
+    r_503 = nk_client.post("/api/evaluate-one", json={"task_id": nk_tid})
+    assert r_503.status_code == 503
+    assert "gemini_api_key" in r_503.json()["detail"].lower()

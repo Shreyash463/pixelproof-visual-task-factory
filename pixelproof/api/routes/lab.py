@@ -81,6 +81,7 @@ def evaluate_one(request: Request, body: EvaluateOneRequest) -> EvaluateOneRespo
     if not target_model:
         prim, _ = discover_models(state.config.gemini_api_key, state.config.eval_models_override)
         target_model = prim
+    requested_model = target_model
 
     # If no API key is configured, fall back to cached prediction if available
     if not state.config.gemini_api_key:
@@ -89,6 +90,9 @@ def evaluate_one(request: Request, body: EvaluateOneRequest) -> EvaluateOneRespo
             return EvaluateOneResponse(
                 task_id=task.task_id,
                 model=cached.model,
+                requested_model=requested_model,
+                answered_by_model=cached.model,
+                fallback_used=False,
                 source="cached",
                 raw_text=cached.raw_text,
                 parsed_answer=cached.parsed_answer,
@@ -112,6 +116,9 @@ def evaluate_one(request: Request, body: EvaluateOneRequest) -> EvaluateOneRespo
             return EvaluateOneResponse(
                 task_id=task.task_id,
                 model=cached.model,
+                requested_model=requested_model,
+                answered_by_model=cached.model,
+                fallback_used=cached.model != requested_model,
                 source="cached",
                 raw_text=cached.raw_text,
                 parsed_answer=cached.parsed_answer,
@@ -131,6 +138,8 @@ def evaluate_one(request: Request, body: EvaluateOneRequest) -> EvaluateOneRespo
     )
     prompt = build_evaluation_prompt(task, include_image=True)
     raw = adapter.answer(png_bytes, prompt)
+    fallback_used = False
+    fallback_note: str | None = None
     if raw.error and (raw.quota_exhausted or "429" in raw.error) and not body.model and target_model != "gemini-3.1-flash-lite":
         fallback_model = "gemini-3.1-flash-lite"
         fb_adapter = GeminiAdapter(
@@ -142,6 +151,8 @@ def evaluate_one(request: Request, body: EvaluateOneRequest) -> EvaluateOneRespo
         if not fb_raw.error:
             raw = fb_raw
             target_model = fallback_model
+            fallback_used = True
+            fallback_note = f"Requested {requested_model}; answered by {fallback_model} because of quota."
 
     if raw.error:
         cached = _find_cached_prediction(state, task.task_id, target_model)
@@ -149,6 +160,9 @@ def evaluate_one(request: Request, body: EvaluateOneRequest) -> EvaluateOneRespo
             return EvaluateOneResponse(
                 task_id=task.task_id,
                 model=cached.model,
+                requested_model=requested_model,
+                answered_by_model=cached.model,
+                fallback_used=cached.model != requested_model,
                 source="cached",
                 raw_text=cached.raw_text,
                 parsed_answer=cached.parsed_answer,
@@ -166,6 +180,9 @@ def evaluate_one(request: Request, body: EvaluateOneRequest) -> EvaluateOneRespo
     return EvaluateOneResponse(
         task_id=task.task_id,
         model=target_model,
+        requested_model=requested_model,
+        answered_by_model=target_model,
+        fallback_used=fallback_used,
         source="live",
         raw_text=raw.text,
         parsed_answer=outcome.parsed_answer,
@@ -174,4 +191,5 @@ def evaluate_one(request: Request, body: EvaluateOneRequest) -> EvaluateOneRespo
         parse_failed=outcome.parse_failed,
         latency_ms=raw.latency_ms,
         remaining_daily_quota=rem,
+        note=fallback_note,
     )
