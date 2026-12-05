@@ -81,7 +81,7 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
   return (
     <section
       id="lab"
-      className="border-y border-lab-border/70 bg-lab-surface/60 py-16 sm:py-20"
+      className="border-y border-lab-border/70 bg-lab-surface/60 py-12 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -285,9 +285,9 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
 
                 {evalRes && (
                   <div className="rounded-xl border border-lab-border bg-lab-bg p-3.5 text-xs space-y-1.5 font-mono">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-lab-blueBright">
-                        {evalRes.model} ({evalRes.source})
+                        Answered by: <strong className="text-white">{evalRes.answered_by_model ?? evalRes.model}</strong> ({evalRes.source})
                       </span>
                       <span className={evalRes.is_correct ? "text-emerald-300" : "text-lab-orangeBright"}>
                         {evalRes.is_correct ? "CORRECT" : "INCORRECT"}

@@ -4,6 +4,7 @@ export interface ModelCoverageItem {
   coverage: number;
   target_coverage: number;
   status: string;
+  is_probe?: boolean;
 }
 
 export interface MetaResponse {
@@ -21,8 +22,12 @@ export interface MetaResponse {
     verified_tasks: number;
     verified_checks_total: number;
     models_evaluated: number;
+    models_compared?: number;
+    probe_runs?: number;
   };
+  comparison_threshold?: number;
   evaluation_status: string;
+  evaluation_status_detail?: string;
   live_eval_remaining: number;
 }
 
@@ -161,6 +166,11 @@ export interface ChallengePenaltyRow {
   diff_ci_high_pp?: number;
   is_significant?: boolean;
   significance_label?: string;
+  stratified_diff_pp?: number | null;
+  stratified_ci_low_pp?: number | null;
+  stratified_ci_high_pp?: number | null;
+  stratified_is_significant?: boolean;
+  stratified_strata_count?: number;
 }
 
 export interface SplitBreakdown {
@@ -170,11 +180,37 @@ export interface SplitBreakdown {
   by_question_type: Record<string, AccuracyWithCI>;
   by_difficulty: Record<string, AccuracyWithCI>;
   challenge_penalties: ChallengePenaltyRow[];
+  challenge_confounded?: boolean;
+}
+
+export interface PairedComparisonBlock {
+  n_common: number;
+  acc_a: AccuracyWithCI;
+  acc_b: AccuracyWithCI;
+  diff_pp: number;
+  ci_low_pp: number;
+  ci_high_pp: number;
+  is_significant: boolean;
+  mcnemar_p_value: number;
+  both_right: number;
+  only_a_right: number;
+  only_b_right: number;
+  both_wrong: number;
+}
+
+export interface PairedComparisonRow {
+  model_a: string;
+  model_b: string;
+  method: string;
+  all_shared: PairedComparisonBlock;
+  image_core_shared: PairedComparisonBlock | null;
+  by_split_image_core?: Record<string, PairedComparisonBlock>;
 }
 
 export interface DisagreementPrediction {
   model?: string;
   parsed_answer: string | number | boolean | null;
+  parsed_answer_text?: string;
   is_correct: boolean;
   parse_failed: boolean;
   latency_ms: number;
@@ -188,7 +224,9 @@ export interface DisagreementItem {
   difficulty: string;
   challenges: string[];
   question: string;
+  choices?: ChoiceOption[];
   reference_answer: string | number | boolean;
+  reference_answer_text?: string;
   image_url: string;
   predictions: Record<string, DisagreementPrediction> | DisagreementPrediction[];
 }
@@ -215,6 +253,7 @@ export interface FailureModeGroup {
 export interface ModelSummary {
   model: string;
   role: string;
+  is_probe?: boolean;
   coverage: number;
   target_coverage: number;
   total_dataset_tasks: number;
@@ -237,6 +276,11 @@ export interface SummaryResponse {
   prompt_version?: string;
   generated_at_utc?: string;
   evaluation_status: string;
+  evaluation_status_detail?: string;
+  comparison_threshold?: number;
+  models_compared_count?: number;
+  probe_runs_count?: number;
+  challenge_sign_convention?: string;
   dataset: {
     total_tasks: number;
     tasks_with_challenges?: number;
@@ -283,6 +327,7 @@ export interface SummaryResponse {
     >;
   };
   models: Record<string, ModelSummary>;
+  paired_comparisons?: PairedComparisonRow[];
   disagreements?: DisagreementItem[];
   combined_failure_modes?: FailureModeGroup[];
 }
@@ -296,9 +341,37 @@ export interface FailureItem {
   difficulty: string;
   challenges: string[];
   question: string;
+  choices?: ChoiceOption[];
   model_answer: string | number | boolean | null;
+  model_answer_text?: string;
   reference_answer: string | number | boolean;
+  reference_answer_text?: string;
   parse_failed: boolean;
+  rationale: string;
+  image_url: string;
+}
+
+export interface ModelVerdictItem {
+  model: string;
+  model_answer: string | number | boolean | null;
+  model_answer_text: string;
+  is_correct: boolean;
+  parse_failed: boolean;
+}
+
+export interface GroupedFailureItem {
+  task_id: string;
+  split: string;
+  chart_type: string;
+  question_type: string;
+  difficulty: string;
+  challenges: string[];
+  question: string;
+  choices?: ChoiceOption[];
+  reference_answer: string | number | boolean;
+  reference_answer_text: string;
+  failed_models: ModelVerdictItem[];
+  passed_models: ModelVerdictItem[];
   rationale: string;
   image_url: string;
 }
@@ -306,6 +379,8 @@ export interface FailureItem {
 export interface FailuresResponse {
   total: number;
   items: FailureItem[];
+  grouped_total?: number;
+  grouped_items?: GroupedFailureItem[];
 }
 
 export interface GenerateTaskRequest {
@@ -323,6 +398,9 @@ export interface GenerateTaskResponse {
 export interface EvaluateOneResponse {
   task_id: string;
   model: string;
+  requested_model?: string | null;
+  answered_by_model?: string | null;
+  fallback_used?: boolean;
   source: "live" | "cached";
   raw_text: string;
   parsed_answer: string | number | boolean | null;

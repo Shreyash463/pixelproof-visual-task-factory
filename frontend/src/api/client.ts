@@ -74,10 +74,18 @@ export const apiClient = {
 
   getSummary: () => fetchJson<SummaryResponse>("/api/results/summary"),
 
-  getFailures: (model?: string, limit = 18, split?: string) => {
+  getFailures: (
+    model?: string,
+    limit = 18,
+    split?: string,
+    questionType?: string,
+    offset = 0
+  ) => {
     const qs = new URLSearchParams({ limit: String(limit) });
+    if (offset > 0) qs.set("offset", String(offset));
     if (model) qs.set("model", model);
     if (split) qs.set("split", split);
+    if (questionType) qs.set("question_type", questionType);
     return fetchJson<FailuresResponse>(`/api/results/failures?${qs.toString()}`);
   },
 

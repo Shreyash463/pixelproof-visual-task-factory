@@ -1,22 +1,66 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { apiClient } from "../api/client";
 import type {
   AccuracyWithCI,
   ChallengePenaltyRow,
   DisagreementItem,
   FailureItem,
+  GroupedFailureItem,
+  MetaResponse,
   ModelSummary,
   SplitBreakdown,
   SummaryResponse,
 } from "../types/api";
+import { LabButton } from "./InteractiveEffects";
 
 interface ResultsDashboardProps {
+  meta?: MetaResponse | null;
   summary: SummaryResponse | null;
   failures: FailureItem[];
+  initialGroupedFailures?: GroupedFailureItem[];
+  initialGroupedTotal?: number;
   loading: boolean;
   error: string | null;
 }
 
 type SplitChoice = "all" | "standard" | "hard";
+
+function groupFlatFailures(items: FailureItem[]): GroupedFailureItem[] {
+  const map = new Map<string, GroupedFailureItem>();
+  for (const f of items) {
+    const existing = map.get(f.task_id);
+    const verdict = {
+      model: f.model,
+      model_answer: f.model_answer,
+      model_answer_text: f.model_answer_text ?? String(f.model_answer ?? "parse_failed"),
+      is_correct: false,
+      parse_failed: f.parse_failed,
+    };
+    if (existing) {
+      if (!existing.failed_models.some((m) => m.model === f.model)) {
+        existing.failed_models.push(verdict);
+      }
+    } else {
+      map.set(f.task_id, {
+        task_id: f.task_id,
+        split: f.split ?? "standard",
+        chart_type: f.chart_type,
+        question_type: f.question_type,
+        difficulty: f.difficulty,
+        challenges: f.challenges,
+        question: f.question,
+        choices: f.choices ?? [],
+        reference_answer: f.reference_answer,
+        reference_answer_text: f.reference_answer_text ?? String(f.reference_answer),
+        failed_models: [verdict],
+        passed_models: [],
+        rationale: f.rationale,
+        image_url: f.image_url,
+      });
+    }
+  }
+  return Array.from(map.values());
+}
 
 const HorizontalMetricChart: React.FC<{
   title: string;
@@ -60,7 +104,6 @@ const HorizontalMetricChart: React.FC<{
                     rx={4}
                     fill="#3B82F6"
                   />
-                  {/* Wilson 95% CI whisker */}
                   <line
                     x1={stat.ci_low * 300}
                     y1={7}
@@ -96,25 +139,98 @@ const HorizontalMetricChart: React.FC<{
 };
 
 export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
+  meta,
   summary,
   failures,
+  initialGroupedFailures,
+  initialGroupedTotal,
   loading,
   error,
 }) => {
-  const modelNames = useMemo(() => {
-    if (!summary) return [];
-    return Object.keys(summary.models).sort(
+  const threshold = summary?.comparison_threshold ?? meta?.comparison_threshold ?? 30;
+
+  const { comparedNames, probeNames } = useMemo(() => {
+    if (!summary) return { comparedNames: [] as string[], probeNames: [] as string[] };
+    const allKeys = Object.keys(summary.models).sort(
       (a, b) => summary.models[b].coverage - summary.models[a].coverage
     );
-  }, [summary]);
+    const comp = allKeys.filter(
+      (k) => !summary.models[k].is_probe && summary.models[k].coverage >= threshold
+    );
+    const prb = allKeys.filter(
+      (k) => summary.models[k].is_probe || summary.models[k].coverage < threshold
+    );
+    return { comparedNames: comp, probeNames: prb };
+  }, [summary, threshold]);
+
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [selectedSplit, setSelectedSplit] = useState<SplitChoice>("all");
 
+  // Interactive Failure Gallery filters + pagination state
+  const [failModelFilter, setFailModelFilter] = useState<string>("");
+  const [failQTypeFilter, setFailQTypeFilter] = useState<string>("");
+  const [galleryItems, setGalleryItems] = useState<GroupedFailureItem[]>([]);
+  const [galleryTotal, setGalleryTotal] = useState<number>(0);
+  const [galleryLoading, setGalleryLoading] = useState<boolean>(false);
+  const [galleryUserFiltered, setGalleryUserFiltered] = useState<boolean>(false);
+
   useEffect(() => {
-    if (modelNames.length > 0 && (!selectedModel || !modelNames.includes(selectedModel))) {
-      setSelectedModel(modelNames[0]);
+    if (comparedNames.length > 0 && (!selectedModel || !comparedNames.includes(selectedModel))) {
+      setSelectedModel(comparedNames[0]);
+    } else if (comparedNames.length === 0 && probeNames.length > 0 && !selectedModel) {
+      setSelectedModel(probeNames[0]);
     }
-  }, [modelNames, selectedModel]);
+  }, [comparedNames, probeNames, selectedModel]);
+
+  // Sync initial grouped failures when passed from App or fallback from flat failures
+  useEffect(() => {
+    if (galleryUserFiltered) return;
+    if (initialGroupedFailures && initialGroupedFailures.length > 0) {
+      setGalleryItems(initialGroupedFailures);
+      setGalleryTotal(initialGroupedTotal ?? initialGroupedFailures.length);
+    } else {
+      const grouped = groupFlatFailures(failures);
+      setGalleryItems(grouped);
+      setGalleryTotal(grouped.length);
+    }
+  }, [initialGroupedFailures, initialGroupedTotal, failures, galleryUserFiltered]);
+
+  const fetchFilteredFailures = async (
+    splitVal: SplitChoice,
+    modelVal: string,
+    qTypeVal: string,
+    offsetVal: number,
+    append: boolean
+  ) => {
+    setGalleryLoading(true);
+    try {
+      const res = await apiClient.getFailures(
+        modelVal || undefined,
+        9,
+        splitVal === "all" ? undefined : splitVal,
+        qTypeVal || undefined,
+        offsetVal
+      );
+      const nextItems = res.grouped_items ?? groupFlatFailures(res.items);
+      const nextTotal = res.grouped_total ?? nextItems.length;
+      setGalleryItems((prev) => {
+        if (!append) return nextItems;
+        const seen = new Set(prev.map((x) => x.task_id));
+        return [...prev, ...nextItems.filter((x) => !seen.has(x.task_id))];
+      });
+      setGalleryTotal(nextTotal);
+    } catch {
+      // Preserve existing items if transient error occurs
+    } finally {
+      setGalleryLoading(false);
+    }
+  };
+
+  const handleSplitChange = (nextSplit: SplitChoice) => {
+    setSelectedSplit(nextSplit);
+    setGalleryUserFiltered(true);
+    void fetchFilteredFailures(nextSplit, failModelFilter, failQTypeFilter, 0, false);
+  };
 
   const activeModel =
     selectedModel && summary?.models[selectedModel] ? summary.models[selectedModel] : null;
@@ -146,6 +262,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
       by_question_type: m.by_question_type,
       by_difficulty: m.by_difficulty,
       challenge_penalties: m.challenge_penalties,
+      challenge_confounded: selectedSplit === "all",
     };
   };
 
@@ -157,13 +274,10 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
     return raw.filter((d) => d.split === selectedSplit);
   }, [summary, selectedSplit]);
 
-  const filteredFailures: FailureItem[] = useMemo(() => {
-    if (selectedSplit === "all") return failures;
-    return failures.filter((f) => (f.split ?? "standard") === selectedSplit);
-  }, [failures, selectedSplit]);
+  const statusText = summary?.evaluation_status_detail || summary?.evaluation_status || "";
 
   return (
-    <section id="results" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+    <section id="results" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-lab-blueBright">
@@ -194,7 +308,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                     key={sp.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setSelectedSplit(sp.id)}
+                    onClick={() => handleSplitChange(sp.id)}
                     className={`rounded-lg px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-blueBright ${
                       active ? "bg-lab-blue text-white font-semibold" : "text-lab-muted hover:text-white"
                     }`}
@@ -208,7 +322,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
 
           {summary && (
             <span className="font-mono text-xs text-lab-muted">
-              Status: <strong className="text-white">{summary.evaluation_status}</strong>
+              <strong className="text-white">{statusText}</strong>
               {summary.prompt_version ? ` • Prompt ${summary.prompt_version}` : ""}
             </span>
           )}
@@ -222,7 +336,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
         </div>
       )}
 
-      {/* Validation & Text-Only Baseline cards (real data when available) */}
+      {/* Validation & Text-Only Baseline cards */}
       {summary && val && (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div className="rounded-2xl border border-lab-border bg-lab-surface p-5">
@@ -282,7 +396,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
         </div>
       )}
 
-      {summary && modelNames.length === 0 && (
+      {summary && comparedNames.length === 0 && probeNames.length === 0 && (
         <div className="mt-8 rounded-2xl border border-lab-border bg-lab-surface p-8 text-center">
           <h3 className="font-display text-lg font-semibold text-white">
             No live model results recorded yet
@@ -296,78 +410,175 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
         </div>
       )}
 
-      {summary && modelNames.length > 0 && (
+      {summary && (comparedNames.length > 0 || probeNames.length > 0) && (
         <div className="mt-8 space-y-8">
-          {/* Model comparison table with Image-Required Core headline + Wilson CIs */}
-          <div className="rounded-2xl border border-lab-border bg-lab-surface p-5 overflow-x-auto">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          {/* Model comparison table (>= threshold) + muted probe runs */}
+          <div className="rounded-2xl border border-lab-border bg-lab-surface p-5 overflow-x-auto space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-base font-semibold text-white">
-                  Model Comparison ({selectedSplit} split — Headline: Image-Required Core, 95% Wilson CI)
+                  Compared Models ({selectedSplit} split — n ≥ {threshold} tasks, Image-Required Core Headline)
                 </h3>
                 <p className="text-xs text-lab-muted mt-0.5">
-                  Image-Required Core excludes tasks solved without an image; All-Tasks accuracy is shown alongside.
+                  Note: Models with different coverage cover different task subsets; unpaired percentages are not directly comparable (see Paired Comparison below).
                 </p>
               </div>
               <span className="font-mono text-xs text-lab-muted">
                 Click a row to inspect breakdowns
               </span>
             </div>
-            <table className="w-full text-left text-xs font-mono">
-              <thead className="border-b border-lab-border text-lab-muted">
-                <tr>
-                  <th className="py-2 pr-4">Model</th>
-                  <th className="py-2 pr-4">Coverage</th>
-                  <th className="py-2 pr-4">Image-Required Core (Headline)</th>
-                  <th className="py-2 pr-4">All Tasks (Secondary, 95% CI)</th>
-                  <th className="py-2 pr-4">Parse Fails</th>
-                  <th className="py-2">Avg Latency</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-lab-border/60">
-                {modelNames.map((name) => {
-                  const m = summary.models[name];
-                  const sb = resolveSplitBlock(m);
-                  const isSelected = name === selectedModel;
-                  const latLabel =
-                    m.avg_latency_ms >= 1000
-                      ? `${(m.avg_latency_ms / 1000).toFixed(2)}s`
-                      : `${m.avg_latency_ms.toFixed(0)} ms`;
+
+            {comparedNames.length > 0 && (
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="border-b border-lab-border text-lab-muted">
+                  <tr>
+                    <th className="py-2 pr-4">Model</th>
+                    <th className="py-2 pr-4">Coverage</th>
+                    <th className="py-2 pr-4">Image-Required Core (Headline)</th>
+                    <th className="py-2 pr-4">All Tasks (Secondary, 95% CI)</th>
+                    <th className="py-2 pr-4">Parse Fails</th>
+                    <th className="py-2">Avg Latency</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-lab-border/60">
+                  {comparedNames.map((name) => {
+                    const m = summary.models[name];
+                    const sb = resolveSplitBlock(m);
+                    const isSelected = name === selectedModel;
+                    const latLabel =
+                      m.avg_latency_ms >= 1000
+                        ? `${(m.avg_latency_ms / 1000).toFixed(2)}s`
+                        : `${m.avg_latency_ms.toFixed(0)} ms`;
+                    return (
+                      <tr
+                        key={name}
+                        onClick={() => setSelectedModel(name)}
+                        className={`cursor-pointer transition-colors ${
+                          isSelected ? "bg-lab-blue/15 text-white" : "hover:bg-white/5 text-slate-200"
+                        }`}
+                      >
+                        <td className="py-3 pr-4 font-semibold">
+                          {m.model}{" "}
+                          <span className="ml-1 rounded bg-lab-card px-1.5 py-0.5 text-[10px] text-lab-muted">
+                            {m.role} • {m.status}
+                          </span>
+                        </td>
+                        <td className="py-3 pr-4">
+                          {sb.overall.total}/{selectedSplit === "all" ? m.total_dataset_tasks : (summary.dataset.by_split?.[selectedSplit] ?? sb.overall.total)}
+                        </td>
+                        <td className="py-3 pr-4 font-semibold text-emerald-300">
+                          {sb.image_required_core.total > 0
+                            ? `${(sb.image_required_core.accuracy * 100).toFixed(1)}% [${(sb.image_required_core.ci_low * 100).toFixed(1)}%, ${(sb.image_required_core.ci_high * 100).toFixed(1)}%] (${sb.image_required_core.correct}/${sb.image_required_core.total})`
+                            : "—"}
+                        </td>
+                        <td className="py-3 pr-4 text-lab-blueBright">
+                          {sb.overall.total > 0
+                            ? `${(sb.overall.accuracy * 100).toFixed(1)}% [${(sb.overall.ci_low * 100).toFixed(1)}%, ${(sb.overall.ci_high * 100).toFixed(1)}%]`
+                            : "—"}
+                        </td>
+                        <td className="py-3 pr-4">{sb.overall.parse_failures}</td>
+                        <td className="py-3 text-slate-200">{latLabel}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+
+            {probeNames.length > 0 && (
+              <div className="rounded-xl border border-lab-border/70 bg-lab-bg/70 p-3.5 space-y-2">
+                <div className="font-mono text-xs text-lab-muted">
+                  Probe runs: too few tasks to compare (&lt; {threshold} tasks)
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3 text-xs font-mono text-lab-muted">
+                  {probeNames.map((name) => {
+                    const pm = summary.models[name];
+                    return (
+                      <div
+                        key={name}
+                        className="flex items-center justify-between rounded-lg border border-lab-border/60 bg-lab-card/50 px-3 py-2"
+                      >
+                        <span className="text-slate-300">{pm.model}</span>
+                        <span>n/a (n = {pm.coverage})</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Paired Model Comparison */}
+          {(summary.paired_comparisons?.length ?? 0) > 0 && (
+            <div className="rounded-2xl border border-lab-border bg-lab-surface p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-base font-semibold text-white">
+                    Paired Comparison (Exact Same Tasks — Image-Required Core)
+                  </h3>
+                  <p className="text-xs text-lab-muted mt-0.5">
+                    Matches both models on identical tasks evaluated by both (95% Newcombe paired CI &amp; two-sided McNemar test).
+                  </p>
+                </div>
+                <span className="font-mono text-xs text-lab-muted">
+                  Split view: {selectedSplit}
+                </span>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                {summary.paired_comparisons!.map((pair) => {
+                  const block =
+                    selectedSplit !== "all" && pair.by_split_image_core?.[selectedSplit]
+                      ? pair.by_split_image_core[selectedSplit]
+                      : (pair.image_core_shared ?? pair.all_shared);
+                  if (!block) return null;
                   return (
-                    <tr
-                      key={name}
-                      onClick={() => setSelectedModel(name)}
-                      className={`cursor-pointer transition-colors ${
-                        isSelected ? "bg-lab-blue/15 text-white" : "hover:bg-white/5 text-slate-200"
-                      }`}
+                    <div
+                      key={`${pair.model_a}-${pair.model_b}`}
+                      className="rounded-xl border border-lab-border bg-lab-bg p-4 space-y-3 text-xs font-mono"
                     >
-                      <td className="py-3 pr-4 font-semibold">
-                        {m.model}{" "}
-                        <span className="ml-1 rounded bg-lab-card px-1.5 py-0.5 text-[10px] text-lab-muted">
-                          {m.role} • {m.status}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-white font-semibold">
+                          {pair.model_a} vs {pair.model_b}
                         </span>
-                      </td>
-                      <td className="py-3 pr-4">
-                        {sb.overall.total}/{selectedSplit === "all" ? m.total_dataset_tasks : (summary.dataset.by_split?.[selectedSplit] ?? sb.overall.total)}
-                      </td>
-                      <td className="py-3 pr-4 font-semibold text-emerald-300">
-                        {sb.image_required_core.total > 0
-                          ? `${(sb.image_required_core.accuracy * 100).toFixed(1)}% [${(sb.image_required_core.ci_low * 100).toFixed(1)}%, ${(sb.image_required_core.ci_high * 100).toFixed(1)}%] (${sb.image_required_core.correct}/${sb.image_required_core.total})`
-                          : "—"}
-                      </td>
-                      <td className="py-3 pr-4 text-lab-blueBright">
-                        {sb.overall.total > 0
-                          ? `${(sb.overall.accuracy * 100).toFixed(1)}% [${(sb.overall.ci_low * 100).toFixed(1)}%, ${(sb.overall.ci_high * 100).toFixed(1)}%]`
-                          : "—"}
-                      </td>
-                      <td className="py-3 pr-4">{sb.overall.parse_failures}</td>
-                      <td className="py-3 text-slate-200">{latLabel}</td>
-                    </tr>
+                        <span className="text-lab-blueBright">{block.n_common} shared core tasks</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="rounded bg-lab-card p-2.5">
+                          <div className="text-[11px] text-lab-muted">{pair.model_a}</div>
+                          <div className="text-sm font-semibold text-emerald-300">
+                            {(block.acc_a.accuracy * 100).toFixed(1)}% ({block.acc_a.correct}/{block.n_common})
+                          </div>
+                        </div>
+                        <div className="rounded bg-lab-card p-2.5">
+                          <div className="text-[11px] text-lab-muted">{pair.model_b}</div>
+                          <div className="text-sm font-semibold text-lab-blueBright">
+                            {(block.acc_b.accuracy * 100).toFixed(1)}% ({block.acc_b.correct}/{block.n_common})
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span className="text-white">
+                          Paired Δ (A − B):{" "}
+                          <strong className={block.diff_pp >= 0 ? "text-emerald-300" : "text-lab-orangeBright"}>
+                            {block.diff_pp >= 0 ? `+${block.diff_pp.toFixed(1)}` : block.diff_pp.toFixed(1)}pp
+                          </strong>{" "}
+                          [{block.ci_low_pp.toFixed(1)}, {block.ci_high_pp.toFixed(1)}]pp
+                        </span>
+                        <span className="text-lab-muted">McNemar p = {block.mcnemar_p_value.toFixed(4)}</span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] text-lab-muted">
+                        <div className="rounded bg-lab-surface py-1">Both ✓: <strong className="text-white">{block.both_right}</strong></div>
+                        <div className="rounded bg-lab-surface py-1">Only A ✓: <strong className="text-emerald-300">{block.only_a_right}</strong></div>
+                        <div className="rounded bg-lab-surface py-1">Only B ✓: <strong className="text-lab-orangeBright">{block.only_b_right}</strong></div>
+                        <div className="rounded bg-lab-surface py-1">Both ✕: <strong className="text-white">{block.both_wrong}</strong></div>
+                      </div>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </div>
+            </div>
+          )}
 
           {activeModel && activeSplitBlock && (
             <>
@@ -389,19 +600,27 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                   }))}
                 />
                 <div className="rounded-2xl border border-lab-border bg-lab-surface p-5">
-                  <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center justify-between gap-2 mb-1">
                     <h3 className="font-display text-base font-semibold text-white">
-                      Visual Challenge Penalty (95% Newcombe CI)
+                      Challenge Effects (95% Newcombe CI)
                     </h3>
                     <span className="font-mono text-[11px] text-lab-muted">
                       {activeSplitBlock.overall.total} tasks
                     </span>
                   </div>
+                  <p className="font-mono text-[10px] text-lab-muted mb-2.5">
+                    with minus without; negative means worse with the challenge
+                  </p>
+                  {selectedSplit === "all" && hasHardSplit && (
+                    <div className="mb-3 rounded-lg border border-lab-orange/40 bg-lab-orange/10 px-2.5 py-2 text-[11px] text-lab-orangeBright">
+                      Confounded: hard-split tasks stack challenges. See the Standard view for single-challenge effects.
+                    </div>
+                  )}
                   <div className="space-y-3">
                     {activeSplitBlock.challenge_penalties.slice(0, 8).map((row: ChallengePenaltyRow) => {
-                      const pen = row.penalty_percentage_points;
+                      const delta = row.penalty_percentage_points;
                       const isSig = row.is_significant ?? false;
-                      const barW = Math.min(100, Math.abs(pen) * 2.2);
+                      const barW = Math.min(100, Math.abs(delta) * 2.2);
                       const withN = row.with_count ?? row.with_challenge.total;
                       const withoutN = row.without_count ?? row.without_challenge.total;
                       return (
@@ -418,8 +637,8 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                               >
                                 {isSig ? "sig 95%" : "not significant"}
                               </span>
-                              <span className={pen > 0 ? "text-lab-orangeBright" : "text-emerald-300"}>
-                                {pen > 0 ? `-${pen.toFixed(1)}pp` : `+${Math.abs(pen).toFixed(1)}pp`}
+                              <span className={delta < 0 ? "text-lab-orangeBright" : "text-emerald-300"}>
+                                {delta > 0 ? `+${delta.toFixed(1)}pp` : `${delta.toFixed(1)}pp`}
                               </span>
                             </div>
                           </div>
@@ -433,10 +652,17 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                               </span>
                             )}
                           </div>
+                          {selectedSplit === "all" && row.stratified_diff_pp !== null && row.stratified_diff_pp !== undefined && (
+                            <div className="text-[10px] text-slate-400">
+                              Stratified matched Δ ({row.stratified_strata_count} strata):{" "}
+                              {row.stratified_diff_pp > 0 ? `+${row.stratified_diff_pp.toFixed(1)}` : row.stratified_diff_pp.toFixed(1)}pp{" "}
+                              ({row.stratified_is_significant ? "sig 95%" : "not significant"})
+                            </div>
+                          )}
                           <div className="h-1.5 w-full rounded bg-lab-card overflow-hidden">
                             <div
                               className={`h-full rounded ${
-                                !isSig ? "bg-slate-500" : pen > 0 ? "bg-lab-orange" : "bg-emerald-500"
+                                !isSig ? "bg-slate-500" : delta < 0 ? "bg-lab-orange" : "bg-emerald-500"
                               }`}
                               style={{ width: `${Math.max(4, barW)}%` }}
                             />
@@ -459,7 +685,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
             </>
           )}
 
-          {/* Side-by-side Where Models Disagree section */}
+          {/* Side-by-side Where Models Disagree */}
           {filteredDisagreements.length > 0 && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -497,7 +723,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                     </div>
                     <p className="text-xs font-medium text-white line-clamp-2">{d.question}</p>
                     <div className="text-[11px] font-mono text-emerald-300">
-                      Reference: {String(d.reference_answer)}
+                      Reference: {d.reference_answer_text ?? String(d.reference_answer)}
                     </div>
                     <div className="space-y-1.5 border-t border-lab-border/70 pt-2">
                       {(Array.isArray(d.predictions)
@@ -514,7 +740,8 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                               p.is_correct ? "text-emerald-300 shrink-0" : "text-lab-orangeBright shrink-0"
                             }
                           >
-                            {p.is_correct ? "PASS" : "FAIL"}: {String(p.parsed_answer ?? "parse_failed")}
+                            {p.is_correct ? "PASS" : "FAIL"}:{" "}
+                            {p.parsed_answer_text ?? String(p.parsed_answer ?? "parse_failed")}
                           </span>
                         </div>
                       ))}
@@ -532,9 +759,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                 <h3 className="font-display text-base font-semibold text-white">
                   Top Failure Modes Across Evaluated Models
                 </h3>
-                <span className="font-mono text-xs text-lab-muted">
-                  Real recurring weaknesses
-                </span>
+                <span className="font-mono text-xs text-lab-muted">Real recurring weaknesses</span>
               </div>
               <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
                 {summary.combined_failure_modes!.map((grp) => (
@@ -557,20 +782,70 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
             </div>
           )}
 
-          {filteredFailures.length > 0 && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
+          {/* Grouped Failure Gallery with filters + pagination */}
+          <div className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
                 <h3 className="font-display text-lg font-semibold text-white">
-                  Failure Gallery (Real Model Errors)
+                  Failure Gallery (Grouped by Task)
                 </h3>
-                <span className="font-mono text-xs text-lab-muted">
-                  Showing {filteredFailures.slice(0, 9).length} documented failures
-                </span>
+                <p className="font-mono text-xs text-lab-muted mt-0.5" aria-live="polite">
+                  Showing {galleryItems.length} of {galleryTotal} documented failures
+                </p>
               </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Filter failures by model"
+                  value={failModelFilter}
+                  onChange={(e) => {
+                    const nextM = e.target.value;
+                    setFailModelFilter(nextM);
+                    setGalleryUserFiltered(true);
+                    void fetchFilteredFailures(selectedSplit, nextM, failQTypeFilter, 0, false);
+                  }}
+                  className="rounded-lg border border-lab-border bg-lab-surface px-2.5 py-1.5 text-xs font-mono text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-blueBright"
+                >
+                  <option value="">All models</option>
+                  {[...comparedNames, ...probeNames].map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Filter failures by question type"
+                  value={failQTypeFilter}
+                  onChange={(e) => {
+                    const nextQ = e.target.value;
+                    setFailQTypeFilter(nextQ);
+                    setGalleryUserFiltered(true);
+                    void fetchFilteredFailures(selectedSplit, failModelFilter, nextQ, 0, false);
+                  }}
+                  className="rounded-lg border border-lab-border bg-lab-surface px-2.5 py-1.5 text-xs font-mono text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lab-blueBright"
+                >
+                  <option value="">All question types</option>
+                  {(meta?.question_types ?? Object.keys(summary.dataset.by_question_type ?? {})).map(
+                    (qt) => (
+                      <option key={qt} value={qt}>
+                        {qt}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+            </div>
+
+            {galleryItems.length === 0 ? (
+              <p className="rounded-xl border border-lab-border bg-lab-surface p-6 text-center text-xs text-lab-muted">
+                No failures match the selected filters.
+              </p>
+            ) : (
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {filteredFailures.slice(0, 9).map((f) => (
+                {galleryItems.map((f) => (
                   <article
-                    key={`${f.model}-${f.task_id}`}
+                    key={f.task_id}
                     className="rounded-2xl border border-lab-border bg-lab-surface p-4 space-y-3"
                   >
                     <img
@@ -585,22 +860,51 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                       <span className="text-lab-blueBright">
                         {f.task_id} {f.split === "hard" ? "• hard" : ""}
                       </span>
-                      <span className="text-lab-muted">{f.model}</span>
+                      <span className="text-lab-muted">{f.question_type}</span>
                     </div>
                     <p className="text-xs font-medium text-white line-clamp-2">{f.question}</p>
-                    <div className="rounded-lg bg-lab-bg p-2.5 font-mono text-[11px] space-y-1 border border-lab-border">
-                      <div className="text-lab-orangeBright">
-                        Model: {String(f.model_answer ?? "parse_failed")}
-                      </div>
+                    <div className="rounded-lg bg-lab-bg p-2.5 font-mono text-[11px] space-y-1.5 border border-lab-border">
                       <div className="text-emerald-300">
-                        Reference: {String(f.reference_answer)}
+                        Reference: {f.reference_answer_text}
                       </div>
+                      {f.failed_models.map((fm) => (
+                        <div key={`fail-${fm.model}`} className="text-lab-orangeBright">
+                          FAIL ({fm.model}): {fm.model_answer_text}
+                        </div>
+                      ))}
+                      {f.passed_models.map((pm) => (
+                        <div key={`pass-${pm.model}`} className="text-slate-300">
+                          PASS ({pm.model}): {pm.model_answer_text}
+                        </div>
+                      ))}
                     </div>
                   </article>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+
+            {galleryItems.length < galleryTotal && (
+              <div className="flex justify-center pt-2">
+                <LabButton
+                  type="button"
+                  variant="secondary"
+                  disabled={galleryLoading}
+                  onClick={() => {
+                    setGalleryUserFiltered(true);
+                    void fetchFilteredFailures(
+                      selectedSplit,
+                      failModelFilter,
+                      failQTypeFilter,
+                      galleryItems.length,
+                      true
+                    );
+                  }}
+                >
+                  {galleryLoading ? "Loading more failures…" : "Load more failures"}
+                </LabButton>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </section>

@@ -210,14 +210,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ meta, heroTasks }) => 
             <div>
               <div className="flex items-center gap-1.5 text-xs font-medium text-lab-muted">
                 <Cpu className="h-3.5 w-3.5 text-lab-orangeBright" aria-hidden="true" />
-                Models Evaluated
+                Models Compared
               </div>
               <div
                 className="mt-1 font-mono text-2xl font-bold text-white"
-                data-countup={meta?.counts.models_evaluated ?? 0}
+                data-countup={meta?.counts.models_compared ?? meta?.counts.models_evaluated ?? 0}
               >
-                {meta ? meta.counts.models_evaluated : "—"}
+                {meta ? (meta.counts.models_compared ?? meta.counts.models_evaluated) : "—"}
               </div>
+              {meta?.counts.probe_runs ? (
+                <div className="font-mono text-[10px] text-lab-muted">
+                  +{meta.counts.probe_runs} probe runs (&lt;{meta.comparison_threshold ?? 30} tasks)
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

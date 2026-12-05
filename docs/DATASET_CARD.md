@@ -8,6 +8,8 @@
   - `hard` split: `96` tasks (master seed `20269001`, stacked challenges with `no_data_labels` and tight separation margins)
 - **Image Resolution:** `1000 x 640` pixels, RGB/palette PNG (`22.3 KB` average, `6.79 MB` total)
 - **Validation:** `100.00%` pass across all 5 deterministic gates (`1,560 / 1,560` checks)
+- **Compared Models (`>= 30` tasks):** `gemini-3.1-flash-lite` (`312/312`), `gemini-3.5-flash-lite` (`312/312`)
+- **Probe Runs (`< 30` tasks, unranked):** `gemini-4-hydrogen` (`12`), `gemini-3.6-flash` (`8`), `gemini-3.5-flash` (`5`)
 - **License:** MIT ([LICENSE](file:///c:/Visual%20task%20Factory/LICENSE))
 
 ## Task Distribution

@@ -9,6 +9,7 @@ import { WhyItMatters } from "./components/WhyItMatters";
 import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 import type {
   FailureItem,
+  GroupedFailureItem,
   MetaResponse,
   SummaryResponse,
   TaskDetailResponse,
@@ -38,6 +39,8 @@ export const App: React.FC = () => {
   const [sampleDetail, setSampleDetail] = useState<TaskDetailResponse | null>(null);
   const [summary, setSummary] = useState<SummaryResponse | null>(null);
   const [failures, setFailures] = useState<FailureItem[]>([]);
+  const [groupedFailures, setGroupedFailures] = useState<GroupedFailureItem[]>([]);
+  const [groupedTotal, setGroupedTotal] = useState(0);
   const [resultsLoading, setResultsLoading] = useState(true);
   const [resultsError, setResultsError] = useState<string | null>(null);
 
@@ -83,11 +86,13 @@ export const App: React.FC = () => {
       .catch(() => {});
 
     setResultsLoading(true);
-    Promise.all([apiClient.getSummary(), apiClient.getFailures(undefined, 24)])
+    Promise.all([apiClient.getSummary(), apiClient.getFailures(undefined, 9, undefined, undefined, 0)])
       .then(([sumRes, failRes]) => {
         if (cancelled) return;
         setSummary(sumRes);
         setFailures(failRes.items);
+        setGroupedFailures(failRes.grouped_items ?? []);
+        setGroupedTotal(failRes.grouped_total ?? failRes.total);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -116,8 +121,11 @@ export const App: React.FC = () => {
           <TaskExplorer meta={meta} />
           <LiveLab meta={meta} />
           <ResultsDashboard
+            meta={meta}
             summary={summary}
             failures={failures}
+            initialGroupedFailures={groupedFailures}
+            initialGroupedTotal={groupedTotal}
             loading={resultsLoading}
             error={resultsError}
           />

@@ -33,10 +33,12 @@ describe("apiClient", () => {
     });
     vi.stubGlobal("fetch", mockFetch);
 
-    await apiClient.getFailures("gemini-3.1-flash-lite", 12, "hard");
+    await apiClient.getFailures("gemini-3.1-flash-lite", 12, "hard", "rank_k", 9);
     const calledUrl = mockFetch.mock.calls[0][0] as string;
     expect(calledUrl).toContain("model=gemini-3.1-flash-lite");
     expect(calledUrl).toContain("split=hard");
+    expect(calledUrl).toContain("question_type=rank_k");
+    expect(calledUrl).toContain("offset=9");
     vi.unstubAllGlobals();
   });
 
