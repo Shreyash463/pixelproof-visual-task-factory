@@ -1,45 +1,45 @@
 {
-  "status": "partial",
+  "status": "complete_primary_pair",
   "prompt_version": "v1.0",
   "total_tasks": 312,
-  "primary_model": "gemini-3.1-flash-lite",
-  "secondary_model": "gemini-3.5-flash-lite",
+  "primary_model": "gemini-3.5-flash-lite",
+  "secondary_model": "gemini-3.1-flash-lite",
   "models": {
     "gemini-3.1-flash-lite": {
-      "role": "primary_full",
+      "role": "compared_full",
       "image_covered": 312,
       "image_target": 312,
       "text_only_covered": 156,
       "complete": true
     },
     "gemini-3.5-flash-lite": {
-      "role": "standard_split_v1",
-      "image_covered": 151,
+      "role": "compared_full",
+      "image_covered": 312,
       "image_target": 312,
       "text_only_covered": 156,
-      "complete": false
+      "complete": true
     },
     "gemini-3.5-flash": {
-      "role": "comparison_flash",
+      "role": "probe",
       "image_covered": 5,
       "image_target": 108,
       "text_only_covered": 0,
       "complete": false
     },
     "gemini-3.6-flash": {
-      "role": "comparison_flash",
+      "role": "probe",
       "image_covered": 8,
       "image_target": 108,
       "text_only_covered": 0,
       "complete": false
     },
     "gemini-4-hydrogen": {
-      "role": "comparison_flash",
+      "role": "probe",
       "image_covered": 12,
       "image_target": 108,
       "text_only_covered": 0,
       "complete": false
     }
   },
-  "timestamp_utc": "2026-12-04T05:45:32.325736+00:00"
+  "timestamp_utc": "2026-12-05T17:47:08.052074+00:00"
 }
