@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:08,469
+Models read charts every day in analyst tools, and a silent misread becomes a wrong decision.
+
+2
+00:00:08,589 --> 00:00:15,984
+PixelProof generates 312 verified charts—216 standard and 96 hard—and exposes where frontier models fail.
+
+3
+00:00:17,333 --> 00:00:20,472
+Our five-stage pipeline—Spec, Render, Question, Verify,
+
+4
+00:00:20,592 --> 00:00:31,336
+and Evaluate—builds chart pixels and provable reference answers from one deterministic specification across six chart types and eleven reasoning tasks,
+
+5
+00:00:31,456 --> 00:00:33,536
+with zero LLM judges.
+
+6
+00:00:34,857 --> 00:00:41,878
+Inside the Explorer modal, all 1,560 checks pass across five gates:
+
+7
+00:00:41,998 --> 00:00:50,318
+pixel re-read at 0.339 percent mean error, recomputed answers, differential solver, margin uniqueness,
+
+8
+00:00:50,438 --> 00:00:52,518
+and name-color consistency.
+
+9
+00:00:52,638 --> 00:01:00,958
+Text-only controls score 19.87 percent versus 11.22 percent chance, isolating 250 image-required tasks.
+
+10
+00:01:04,678 --> 00:01:10,467
+In Live Lab, generating a fresh pie donut chart verifies every gate deterministically.
+
+11
+00:01:10,587 --> 00:01:17,285
+Clicking Ask Gemini live queries the hosted model and displays the responding model name, latency,
+
+12
+00:01:17,405 --> 00:01:19,558
+and score against our reference.
+
+13
+00:01:20,519 --> 00:01:26,432
+On the dashboard, two full models meet our 30-task threshold:
+
+14
+00:01:26,552 --> 00:01:36,689
+Gemini 3.1 Flash-Lite scores 76.4 percent on the image-required core versus 74.8 percent for Gemini 3.5 Flash-Lite,
+
+15
+00:01:36,809 --> 00:01:39,103
+a 1.60-point paired difference.
+
+16
+00:01:39,223 --> 00:01:50,567
+Toggling Standard to Hard triggers a sharp drop—85.5 to 55.8 percent and 83.8 to 54.5 percent—exposed in failure cards.
+
+17
+00:01:51,464 --> 00:01:57,879
+Probe runs under 30 tasks stay unranked, hard-split drops cover those two full models,
+
+18
+00:01:57,999 --> 00:02:01,147
+and synthetic plots differ from enterprise PDFs.
+
+19
+00:02:01,267 --> 00:02:05,816
+Everything is open source: dataset, code, and report on GitHub.

@@ -1,0 +1,16 @@
+PixelProof: Provably Verified Visual Benchmarks That Expose Where Frontier Models Fail (Innodata AI Hackathon 2026)
+
+PixelProof generates 312 enterprise charts (216 standard + 96 stacked hard split) across 6 chart families and 11 reasoning tasks from a single deterministic ChartSpec—with zero LLM judges. Every task passes 1,560 checks across five deterministic gates, including a Pillow/NumPy pixel checker recovering plotted values within 0.339% mean error. Full 312-task text-only control (19.87% vs 11.22% chance) isolates 250 image-required core tasks. On paired core evaluations, Gemini 3.1 Flash-Lite (76.4%) and Gemini 3.5 Flash-Lite (74.8%, +1.60pp delta) both drop nearly 30 points from Standard (85.5% / 83.8%) to Hard (55.8% / 54.5%).
+
+Chapters:
+00:00 Hook & Verified Live Counters
+00:17 Five-Stage Spec-to-Evaluate Pipeline
+00:34 Explorer Hard Modal & 5 Verification Gates
+01:04 Live Lab (pie_donut + Live Gemini Query)
+01:20 Dashboard: Standard vs Hard Collapse & Failures
+01:51 Honest Limitations & Open-Source Artifacts
+
+Links:
+- Live Web App: https://pixelproof-visual-task-factory.onrender.com
+- GitHub Repository: https://github.com/Shreyash463/pixelproof-visual-task-factory
+- Release v2.0.0 & Dataset ZIP: https://github.com/Shreyash463/pixelproof-visual-task-factory/releases/tag/v2.0.0

@@ -28,6 +28,11 @@ frontend/.vite/
 # Ephemeral / OS
 data/tmp/
 data/cache/
+demo/*.mp4
+demo/*.webm
+demo/tmp_*/
+demo/tmp_*
+demo/recording_meta.json
 .DS_Store
 Thumbs.db
 *.log

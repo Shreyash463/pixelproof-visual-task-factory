@@ -1,0 +1,249 @@
+{
+  "source_file": "data/results/summary.json",
+  "dataset": {
+    "total_tasks": {
+      "value": 312,
+      "source": "dataset.total_tasks"
+    },
+    "standard_tasks": {
+      "value": 216,
+      "source": "dataset.by_split.standard"
+    },
+    "hard_tasks": {
+      "value": 96,
+      "source": "dataset.by_split.hard"
+    },
+    "tasks_with_challenges": {
+      "value": 263,
+      "source": "dataset.tasks_with_challenges"
+    },
+    "challenge_ratio": {
+      "value": 0.8429,
+      "source": "dataset.challenge_ratio"
+    },
+    "chart_types_count": {
+      "value": 6,
+      "source": "dataset.by_chart_type"
+    },
+    "question_types_count": {
+      "value": 11,
+      "source": "dataset.by_question_type"
+    },
+    "challenges_count": {
+      "value": 13,
+      "source": "dataset.by_challenge"
+    }
+  },
+  "validation": {
+    "checks_per_task": 5,
+    "total_checks_passed": {
+      "value": 1560,
+      "source": "validation.total_accepted * 5"
+    },
+    "pass_rate": {
+      "value": 1.0,
+      "source": "validation.pass_rates_by_check.all_deterministic"
+    },
+    "mean_pixel_error_ratio": {
+      "value": 0.00339,
+      "source": "validation.mean_pixel_error_ratio"
+    },
+    "max_pixel_error_ratio": {
+      "value": 0.01467,
+      "source": "validation.max_pixel_error_ratio"
+    }
+  },
+  "text_only_control": {
+    "covered": {
+      "value": 312,
+      "source": "text_only_control.covered"
+    },
+    "accuracy": {
+      "value": 0.1987,
+      "source": "text_only_control.accuracy_ci.accuracy"
+    },
+    "chance_baseline": {
+      "value": 0.1122,
+      "source": "text_only_control.chance_baseline.overall_chance"
+    },
+    "image_required_core_count": {
+      "value": 250,
+      "source": "text_only_control.image_required_core_count"
+    },
+    "standard_core_count": {
+      "value": 173,
+      "source": "text_only_control.by_split.standard.image_required_core_count"
+    },
+    "hard_core_count": {
+      "value": 77,
+      "source": "text_only_control.by_split.hard.image_required_core_count"
+    }
+  },
+  "compared_models_min_tasks": {
+    "value": 30,
+    "source": "comparison_threshold"
+  },
+  "compared_models": {
+    "gemini-3.1-flash-lite": {
+      "coverage": {
+        "value": 312,
+        "source": "models.gemini-3.1-flash-lite.overall.total"
+      },
+      "image_core": {
+        "value": {
+          "correct": 191,
+          "total": 250,
+          "accuracy": 0.764,
+          "ci_low": 0.7076,
+          "ci_high": 0.8124,
+          "parse_failures": 0
+        },
+        "source": "models.gemini-3.1-flash-lite.image_required_core"
+      },
+      "overall": {
+        "value": {
+          "correct": 244,
+          "total": 312,
+          "accuracy": 0.7821,
+          "ci_low": 0.733,
+          "ci_high": 0.8243,
+          "parse_failures": 0
+        },
+        "source": "models.gemini-3.1-flash-lite.overall"
+      },
+      "standard_image_core": {
+        "value": {
+          "correct": 148,
+          "total": 173,
+          "accuracy": 0.8555,
+          "ci_low": 0.7954,
+          "ci_high": 0.9002,
+          "parse_failures": 0
+        },
+        "source": "models.gemini-3.1-flash-lite.by_split_image_core.standard"
+      },
+      "hard_image_core": {
+        "value": {
+          "correct": 43,
+          "total": 77,
+          "accuracy": 0.5584,
+          "ci_low": 0.4474,
+          "ci_high": 0.6639,
+          "parse_failures": 0
+        },
+        "source": "models.gemini-3.1-flash-lite.by_split_image_core.hard"
+      },
+      "avg_latency_ms": {
+        "value": 8032.7,
+        "source": "models.gemini-3.1-flash-lite.avg_latency_ms"
+      }
+    },
+    "gemini-3.5-flash-lite": {
+      "coverage": {
+        "value": 312,
+        "source": "models.gemini-3.5-flash-lite.overall.total"
+      },
+      "image_core": {
+        "value": {
+          "correct": 187,
+          "total": 250,
+          "accuracy": 0.748,
+          "ci_low": 0.6907,
+          "ci_high": 0.7978,
+          "parse_failures": 0
+        },
+        "source": "models.gemini-3.5-flash-lite.image_required_core"
+      },
+      "overall": {
+        "value": {
+          "correct": 236,
+          "total": 312,
+          "accuracy": 0.7564,
+          "ci_low": 0.7058,
+          "ci_high": 0.8007,
+          "parse_failures": 0
+        },
+        "source": "models.gemini-3.5-flash-lite.overall"
+      },
+      "standard_image_core": {
+        "value": {
+          "correct": 145,
+          "total": 173,
+          "accuracy": 0.8382,
+          "ci_low": 0.776,
+          "ci_high": 0.8856,
+          "parse_failures": 0
+        },
+        "source": "models.gemini-3.5-flash-lite.by_split_image_core.standard"
+      },
+      "hard_image_core": {
+        "value": {
+          "correct": 42,
+          "total": 77,
+          "accuracy": 0.5455,
+          "ci_low": 0.4347,
+          "ci_high": 0.6519,
+          "parse_failures": 0
+        },
+        "source": "models.gemini-3.5-flash-lite.by_split_image_core.hard"
+      },
+      "avg_latency_ms": {
+        "value": 9916.8,
+        "source": "models.gemini-3.5-flash-lite.avg_latency_ms"
+      }
+    }
+  },
+  "paired_comparison_core": {
+    "value": {
+      "n_common": 250,
+      "acc_a": {
+        "correct": 191,
+        "total": 250,
+        "accuracy": 0.764,
+        "ci_low": 0.7076,
+        "ci_high": 0.8124,
+        "parse_failures": 0
+      },
+      "acc_b": {
+        "correct": 187,
+        "total": 250,
+        "accuracy": 0.748,
+        "ci_low": 0.6907,
+        "ci_high": 0.7978,
+        "parse_failures": 0
+      },
+      "diff_pp": 1.6,
+      "ci_low_pp": -2.58,
+      "ci_high_pp": 5.79,
+      "is_significant": false,
+      "mcnemar_p_value": 0.571588,
+      "both_right": 175,
+      "only_a_right": 16,
+      "only_b_right": 12,
+      "both_wrong": 47
+    },
+    "source": "paired_comparisons[0].image_core_shared"
+  },
+  "probe_runs": {
+    "gemini-4-hydrogen": {
+      "n": 12,
+      "avg_latency_ms": 30405.2,
+      "source_key": "models.gemini-4-hydrogen.overall.total"
+    },
+    "gemini-3.6-flash": {
+      "n": 8,
+      "avg_latency_ms": 53508.0,
+      "source_key": "models.gemini-3.6-flash.overall.total"
+    },
+    "gemini-3.5-flash": {
+      "n": 5,
+      "avg_latency_ms": 53422.2,
+      "source_key": "models.gemini-3.5-flash.overall.total"
+    }
+  },
+  "links": {
+    "live_url": "https://pixelproof-visual-task-factory.onrender.com",
+    "github_url": "https://github.com/Shreyash463/pixelproof-visual-task-factory",
+    "release_url": "https://github.com/Shreyash463/pixelproof-visual-task-factory/releases/tag/v2.0.0"
+  }
+}
