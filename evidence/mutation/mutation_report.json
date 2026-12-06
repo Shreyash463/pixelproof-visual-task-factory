@@ -1,0 +1,1020 @@
+{
+  "seed": 20261206,
+  "total_mutants": 435,
+  "killed": 397,
+  "survived": 38,
+  "overall_kill_rate": 0.9126,
+  "by_operator": {
+    "shift_value": {
+      "category": "image_or_spec",
+      "total": 34,
+      "killed": 33,
+      "survived": 1,
+      "kill_rate": 0.9706,
+      "caught_by_check": {
+        "render_fidelity": 33,
+        "answer_recomputed": 33,
+        "differential_check": 0,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "swap_series_colors": {
+      "category": "image_or_spec",
+      "total": 28,
+      "killed": 27,
+      "survived": 1,
+      "kill_rate": 0.9643,
+      "caught_by_check": {
+        "render_fidelity": 27,
+        "answer_recomputed": 27,
+        "differential_check": 0,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "swap_category_labels": {
+      "category": "image_or_spec",
+      "total": 34,
+      "killed": 0,
+      "survived": 34,
+      "kill_rate": 0.0,
+      "caught_by_check": {
+        "render_fidelity": 0,
+        "answer_recomputed": 0,
+        "differential_check": 0,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "drop_point_or_series": {
+      "category": "image_or_spec",
+      "total": 34,
+      "killed": 33,
+      "survived": 1,
+      "kill_rate": 0.9706,
+      "caught_by_check": {
+        "render_fidelity": 33,
+        "answer_recomputed": 33,
+        "differential_check": 0,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "change_pie_share": {
+      "category": "image_or_spec",
+      "total": 21,
+      "killed": 21,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 21,
+        "answer_recomputed": 21,
+        "differential_check": 0,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "rotate_categories": {
+      "category": "image_or_spec",
+      "total": 34,
+      "killed": 34,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 34,
+        "answer_recomputed": 34,
+        "differential_check": 0,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "wrong_axis_scale": {
+      "category": "image_or_spec",
+      "total": 34,
+      "killed": 33,
+      "survived": 1,
+      "kill_rate": 0.9706,
+      "caught_by_check": {
+        "render_fidelity": 33,
+        "answer_recomputed": 33,
+        "differential_check": 0,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "swap_task_image": {
+      "category": "image_or_spec",
+      "total": 34,
+      "killed": 34,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 34,
+        "answer_recomputed": 34,
+        "differential_check": 0,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "inject_color_name_conflict": {
+      "category": "image_or_spec",
+      "total": 34,
+      "killed": 34,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 0,
+        "answer_recomputed": 1,
+        "differential_check": 2,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 34
+      }
+    },
+    "answer_off_by_one_cat": {
+      "category": "answer",
+      "total": 28,
+      "killed": 28,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 0,
+        "answer_recomputed": 28,
+        "differential_check": 28,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "answer_wrong_sign": {
+      "category": "answer",
+      "total": 28,
+      "killed": 28,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 0,
+        "answer_recomputed": 28,
+        "differential_check": 28,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "answer_wrong_rank": {
+      "category": "answer",
+      "total": 24,
+      "killed": 24,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 0,
+        "answer_recomputed": 24,
+        "differential_check": 24,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "answer_off_by_gt_tol": {
+      "category": "answer",
+      "total": 28,
+      "killed": 28,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 0,
+        "answer_recomputed": 28,
+        "differential_check": 28,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "answer_wrong_mc_letter": {
+      "category": "answer",
+      "total": 28,
+      "killed": 28,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 0,
+        "answer_recomputed": 28,
+        "differential_check": 28,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    },
+    "answer_swap_true_false": {
+      "category": "answer",
+      "total": 12,
+      "killed": 12,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "caught_by_check": {
+        "render_fidelity": 0,
+        "answer_recomputed": 12,
+        "differential_check": 12,
+        "uniqueness_and_margin": 0,
+        "name_color_consistency": 0
+      }
+    }
+  },
+  "by_check_catches": {
+    "render_fidelity": 215,
+    "answer_recomputed": 364,
+    "differential_check": 150,
+    "uniqueness_and_margin": 0,
+    "name_color_consistency": 34
+  },
+  "by_chart_type": {
+    "bar": {
+      "total": 95,
+      "killed": 85,
+      "kill_rate": 0.8947
+    },
+    "grouped_bar": {
+      "total": 105,
+      "killed": 95,
+      "kill_rate": 0.9048
+    },
+    "line": {
+      "total": 67,
+      "killed": 57,
+      "kill_rate": 0.8507
+    },
+    "pie_donut": {
+      "total": 71,
+      "killed": 65,
+      "kill_rate": 0.9155
+    },
+    "scatter": {
+      "total": 63,
+      "killed": 63,
+      "kill_rate": 1.0
+    },
+    "stacked_bar": {
+      "total": 34,
+      "killed": 32,
+      "kill_rate": 0.9412
+    }
+  },
+  "survivors": [
+    {
+      "mutant_id": "mut_0003_swap_category_labels",
+      "parent_task_id": "pp_014447da",
+      "chart_type": "grouped_bar",
+      "question_type": "comparison",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Mumbai' and 'Guwahati' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00296
+    },
+    {
+      "mutant_id": "mut_0012_swap_category_labels",
+      "parent_task_id": "pp_0144a4a7",
+      "chart_type": "grouped_bar",
+      "question_type": "argmax_argmin",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Mumbai Metro' and 'Hyderabad' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00232
+    },
+    {
+      "mutant_id": "mut_0021_swap_category_labels",
+      "parent_task_id": "pp_013d07d6",
+      "chart_type": "bar",
+      "question_type": "ratio_or_percent_change",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Bhiwandi Hub' and 'Ahmedabad West' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00296
+    },
+    {
+      "mutant_id": "mut_0030_swap_category_labels",
+      "parent_task_id": "pp_013ed7d7",
+      "chart_type": "bar",
+      "question_type": "value_lookup",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Punjab' and 'Madhya Pradesh' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00137
+    },
+    {
+      "mutant_id": "mut_0054_swap_category_labels",
+      "parent_task_id": "pp_014806cb",
+      "chart_type": "bar",
+      "question_type": "difference",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Bhiwandi Hub' and 'Kolkata North' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00208
+    },
+    {
+      "mutant_id": "mut_0061_swap_category_labels",
+      "parent_task_id": "pp_013f7282",
+      "chart_type": "pie_donut",
+      "question_type": "argmax_argmin",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Bhiwandi Hub' and 'Chennai Port' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0005
+    },
+    {
+      "mutant_id": "mut_0071_swap_category_labels",
+      "parent_task_id": "pp_01433173",
+      "chart_type": "line",
+      "question_type": "argmax_argmin",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Wk 01' and 'Wk 05' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00217
+    },
+    {
+      "mutant_id": "mut_0072_drop_point_or_series",
+      "parent_task_id": "pp_01433173",
+      "chart_type": "line",
+      "question_type": "argmax_argmin",
+      "split": "standard",
+      "operator": "drop_point_or_series",
+      "category": "image_or_spec",
+      "description": "Dropped series 'Tier 2 Esc' from rendered PNG.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00217
+    },
+    {
+      "mutant_id": "mut_0087_swap_category_labels",
+      "parent_task_id": "pp_01435d26",
+      "chart_type": "bar",
+      "question_type": "comparison",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Cardiology' and 'Trauma' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00311
+    },
+    {
+      "mutant_id": "mut_0096_swap_category_labels",
+      "parent_task_id": "pp_014f27e0",
+      "chart_type": "line",
+      "question_type": "rank_k",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Jan' and 'Jun' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00362
+    },
+    {
+      "mutant_id": "mut_0105_swap_category_labels",
+      "parent_task_id": "pp_013d8392",
+      "chart_type": "bar",
+      "question_type": "difference",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Cardiology' and 'General Med' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00235
+    },
+    {
+      "mutant_id": "mut_0114_swap_category_labels",
+      "parent_task_id": "pp_01400418",
+      "chart_type": "stacked_bar",
+      "question_type": "comparison",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Organic Search' and 'Display Ads' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00458
+    },
+    {
+      "mutant_id": "mut_0121_swap_category_labels",
+      "parent_task_id": "pp_014825ba",
+      "chart_type": "pie_donut",
+      "question_type": "share_of_total",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Punjab' and 'Andhra Pradesh' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0018
+    },
+    {
+      "mutant_id": "mut_0129_swap_category_labels",
+      "parent_task_id": "pp_013d94c8",
+      "chart_type": "pie_donut",
+      "question_type": "comparison",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Groceries' and 'Pharmacy' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0007
+    },
+    {
+      "mutant_id": "mut_0138_swap_category_labels",
+      "parent_task_id": "pp_013e09a7",
+      "chart_type": "grouped_bar",
+      "question_type": "rank_k",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Bhiwandi Hub' and 'Nashik' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00374
+    },
+    {
+      "mutant_id": "mut_0148_swap_category_labels",
+      "parent_task_id": "pp_0145f8ec",
+      "chart_type": "grouped_bar",
+      "question_type": "argmax_argmin",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Solar PV' and 'Hydro' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00206
+    },
+    {
+      "mutant_id": "mut_0158_swap_category_labels",
+      "parent_task_id": "pp_01414283",
+      "chart_type": "grouped_bar",
+      "question_type": "value_lookup",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Mumbai' and 'Jaipur' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00207
+    },
+    {
+      "mutant_id": "mut_0168_swap_category_labels",
+      "parent_task_id": "pp_01464155",
+      "chart_type": "grouped_bar",
+      "question_type": "ratio_or_percent_change",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Mumbai Metro' and 'Pune' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00381
+    },
+    {
+      "mutant_id": "mut_0177_swap_category_labels",
+      "parent_task_id": "pp_015472e5",
+      "chart_type": "bar",
+      "question_type": "sum_or_total",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Organic Search' and 'Partner API' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0026
+    },
+    {
+      "mutant_id": "mut_0187_swap_category_labels",
+      "parent_task_id": "pp_01388f33",
+      "chart_type": "grouped_bar",
+      "question_type": "rank_k",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Mumbai Metro' and 'Kolkata' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00466
+    },
+    {
+      "mutant_id": "mut_0204_swap_category_labels",
+      "parent_task_id": "pp_013fb060",
+      "chart_type": "bar",
+      "question_type": "argmax_argmin",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Cardiology' and 'General Med' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00185
+    },
+    {
+      "mutant_id": "mut_0213_swap_category_labels",
+      "parent_task_id": "pp_014409fc",
+      "chart_type": "bar",
+      "question_type": "trend_direction",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Jan' and 'Jun' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00206
+    },
+    {
+      "mutant_id": "mut_0221_swap_category_labels",
+      "parent_task_id": "pp_013a5f4c",
+      "chart_type": "bar",
+      "question_type": "largest_change_between_periods",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Wk 01' and 'Wk 06' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00163
+    },
+    {
+      "mutant_id": "mut_0229_swap_category_labels",
+      "parent_task_id": "pp_01461a60",
+      "chart_type": "bar",
+      "question_type": "trend_direction",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Jan' and 'Dec' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00544
+    },
+    {
+      "mutant_id": "mut_0236_swap_category_labels",
+      "parent_task_id": "pp_013abc19",
+      "chart_type": "pie_donut",
+      "question_type": "comparison",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Groceries' and 'Pharmacy' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0058
+    },
+    {
+      "mutant_id": "mut_0245_swap_category_labels",
+      "parent_task_id": "pp_013ef365",
+      "chart_type": "grouped_bar",
+      "question_type": "comparison",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Bhiwandi Hub' and 'Vadodara' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00207
+    },
+    {
+      "mutant_id": "mut_0254_swap_category_labels",
+      "parent_task_id": "pp_014c6067",
+      "chart_type": "line",
+      "question_type": "trend_direction",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Q1 FY24' and 'Q3 FY25' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0045
+    },
+    {
+      "mutant_id": "mut_0271_swap_category_labels",
+      "parent_task_id": "pp_01455797",
+      "chart_type": "grouped_bar",
+      "question_type": "count_above_threshold",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Organic Search' and 'Email Digest' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00318
+    },
+    {
+      "mutant_id": "mut_0285_swap_category_labels",
+      "parent_task_id": "pp_01418061",
+      "chart_type": "pie_donut",
+      "question_type": "value_lookup",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Organic Search' and 'Social Media' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0003
+    },
+    {
+      "mutant_id": "mut_0295_swap_category_labels",
+      "parent_task_id": "pp_01402c1c",
+      "chart_type": "stacked_bar",
+      "question_type": "argmax_argmin",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Groceries' and 'Utilities' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00384
+    },
+    {
+      "mutant_id": "mut_0300_shift_value",
+      "parent_task_id": "pp_014bc658",
+      "chart_type": "line",
+      "question_type": "difference",
+      "split": "hard",
+      "operator": "shift_value",
+      "category": "image_or_spec",
+      "description": "Shifted series[0].values[7] in PNG from 155.00 to 133.47 (13.5% span).",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00355
+    },
+    {
+      "mutant_id": "mut_0301_swap_series_colors",
+      "parent_task_id": "pp_014bc658",
+      "chart_type": "line",
+      "question_type": "difference",
+      "split": "hard",
+      "operator": "swap_series_colors",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG colors between 'Weekday Avg' (#1D4ED8) and 'Avg Stay (Hours)' (#EA580C).",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0
+    },
+    {
+      "mutant_id": "mut_0302_swap_category_labels",
+      "parent_task_id": "pp_014bc658",
+      "chart_type": "line",
+      "question_type": "difference",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Jan' and 'Oct' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00355
+    },
+    {
+      "mutant_id": "mut_0304_wrong_axis_scale",
+      "parent_task_id": "pp_014bc658",
+      "chart_type": "line",
+      "question_type": "difference",
+      "split": "hard",
+      "operator": "wrong_axis_scale",
+      "category": "image_or_spec",
+      "description": "Rendered PNG with stretched y_max=216.0 vs spec y_max=160.0.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00355
+    },
+    {
+      "mutant_id": "mut_0308_swap_category_labels",
+      "parent_task_id": "pp_013cc9f8",
+      "chart_type": "line",
+      "question_type": "ratio_or_percent_change",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Jan' and 'May' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00362
+    },
+    {
+      "mutant_id": "mut_0315_swap_category_labels",
+      "parent_task_id": "pp_01446dd9",
+      "chart_type": "grouped_bar",
+      "question_type": "sum_or_total",
+      "split": "hard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Groceries' and 'Entertainment' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.00543
+    },
+    {
+      "mutant_id": "mut_0320_swap_category_labels",
+      "parent_task_id": "pp_01453f52",
+      "chart_type": "pie_donut",
+      "question_type": "argmax_argmin",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels 'Organic Search' and 'Referral' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0011
+    },
+    {
+      "mutant_id": "mut_0327_swap_category_labels",
+      "parent_task_id": "pp_013d64a3",
+      "chart_type": "line",
+      "question_type": "largest_change_between_periods",
+      "split": "standard",
+      "operator": "swap_category_labels",
+      "category": "image_or_spec",
+      "description": "Swapped rendered PNG tick labels '2015' and '2019' without moving data.",
+      "killed": false,
+      "caught_by": [],
+      "checks": {
+        "render_fidelity": true,
+        "answer_recomputed": true,
+        "differential_check": true,
+        "uniqueness_and_margin": true,
+        "name_color_consistency": true
+      },
+      "max_pixel_error_ratio": 0.0029
+    }
+  ]
+}

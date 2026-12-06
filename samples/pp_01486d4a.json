@@ -1,0 +1,191 @@
+{
+  "task_id": "pp_01486d4a",
+  "seed": 21523786,
+  "spec_hash": "cff8128371ad4c56",
+  "split": "hard",
+  "chart_type": "scatter",
+  "question_type": "comparison",
+  "answer_type": "boolean",
+  "difficulty": "hard",
+  "visual_challenges": [
+    "no_data_labels",
+    "similar_colors",
+    "truncated_y_axis",
+    "gridline_clutter"
+  ],
+  "question": "Does Peak Shift reach a strictly higher maximum Occupied Beds than Weekday Avg?",
+  "choices": [],
+  "reference_answer": true,
+  "tolerance": null,
+  "rationale": "Peak Shift peaks at 145 beds, while Weekday Avg peaks at 135 beds.",
+  "alt_text": "Scatter chart of Hospital Bed Occupancy by Clinical Ward, 3 series with 24 plotted points.",
+  "image_filename": "pp_01486d4a.png",
+  "spec": {
+    "seed": 21523786,
+    "spec_hash": "cff8128371ad4c56",
+    "chart_type": "scatter",
+    "theme_id": "hospital_bed_occupancy",
+    "domain": "Healthcare Ops",
+    "title": "Hospital Bed Occupancy by Clinical Ward",
+    "display_title": "Hospital Bed Occupancy by Clinical Ward",
+    "x_label": "Nursing Staff On Duty",
+    "y_label": "Occupied Beds",
+    "secondary_y_label": null,
+    "units": "beds",
+    "categories": [],
+    "series": [
+      {
+        "name": "Weekday Avg",
+        "values": [
+          70.0,
+          90.0,
+          135.0,
+          85.0,
+          115.0,
+          105.0,
+          40.0,
+          55.0
+        ],
+        "color": "#1E40AF",
+        "secondary_axis": false,
+        "x_values": [
+          40.0,
+          25.0,
+          60.0,
+          80.0,
+          25.0,
+          75.0,
+          20.0,
+          20.0
+        ]
+      },
+      {
+        "name": "Weekend Avg",
+        "values": [
+          145.0,
+          45.0,
+          90.0,
+          80.0,
+          50.0,
+          130.0,
+          75.0,
+          50.0
+        ],
+        "color": "#2563EB",
+        "secondary_axis": false,
+        "x_values": [
+          40.0,
+          50.0,
+          55.0,
+          75.0,
+          40.0,
+          75.0,
+          30.0,
+          50.0
+        ]
+      },
+      {
+        "name": "Peak Shift",
+        "values": [
+          145.0,
+          40.0,
+          115.0,
+          135.0,
+          70.0,
+          80.0,
+          90.0,
+          50.0
+        ],
+        "color": "#3B82F6",
+        "secondary_axis": false,
+        "x_values": [
+          50.0,
+          35.0,
+          65.0,
+          40.0,
+          80.0,
+          35.0,
+          80.0,
+          25.0
+        ]
+      }
+    ],
+    "active_challenges": [
+      "no_data_labels",
+      "similar_colors",
+      "truncated_y_axis",
+      "gridline_clutter"
+    ],
+    "render_options": {
+      "show_data_labels": false,
+      "y_min": 20.0,
+      "y_max": 170.0,
+      "y_minor_step": 5.0,
+      "y_major_step": 10.0,
+      "secondary_y_min": null,
+      "secondary_y_max": null,
+      "secondary_y_minor_step": null,
+      "log_scale": false,
+      "legend_position": "upper_right",
+      "x_label_rotation": 0,
+      "dense_gridlines": true,
+      "jpeg_noise": false,
+      "is_donut": false,
+      "reference_threshold": null,
+      "reference_label": null,
+      "misleading_callout": null,
+      "figure_width_px": 1000,
+      "figure_height_px": 640,
+      "dpi": 100
+    },
+    "anti_leak_v2": true
+  },
+  "verification": {
+    "verification_tier": "pixel-verified",
+    "render_fidelity": {
+      "passed": true,
+      "detail": "Scatter connected-components verified (24 points, max y-error 0.18%)",
+      "metrics": {
+        "max_error_ratio": 0.00183,
+        "counts_matched": true
+      }
+    },
+    "answer_recomputed": {
+      "passed": true,
+      "detail": "Recomputed: True",
+      "metrics": {
+        "recomputed_answer": true
+      }
+    },
+    "differential_check": {
+      "passed": true,
+      "detail": "Differential answer logic agrees with primary.",
+      "metrics": {}
+    },
+    "uniqueness_and_margin": {
+      "passed": true,
+      "detail": "Uniqueness verified and Margin checks passed (min adjacent gap 6.67% of span).",
+      "metrics": {
+        "min_adjacent_gap_ratio": 0.0667
+      }
+    },
+    "name_color_consistency": {
+      "passed": true,
+      "detail": "All category and series names are color-neutral.",
+      "metrics": {
+        "conflicts": []
+      }
+    },
+    "text_only_control": {
+      "passed": true,
+      "detail": "Text-only control (gemini-3.1-flash-lite) answered 'False' -> failed without image (image required)",
+      "metrics": {
+        "model": "gemini-3.1-flash-lite",
+        "solved_without_image": false,
+        "parsed_answer": false
+      }
+    },
+    "all_deterministic_passed": true,
+    "max_pixel_error_ratio": 0.00183
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "task_id": "pp_0138683e",
+  "seed": 20473918,
+  "spec_hash": "cc35c26e194a1452",
+  "split": "hard",
+  "chart_type": "bar",
+  "question_type": "comparison",
+  "answer_type": "categorical",
+  "difficulty": "hard",
+  "visual_challenges": [
+    "no_data_labels",
+    "truncated_y_axis",
+    "low_res_or_jpeg_noise"
+  ],
+  "question": "Comparing Maternity and Pulmonology, which one is greater?",
+  "choices": [],
+  "reference_answer": "Pulmonology",
+  "tolerance": null,
+  "rationale": "Maternity = 80 beds vs Pulmonology = 155 beds; Pulmonology is higher.",
+  "alt_text": "Bar chart of Hospital Bed Occupancy by Clinical Ward, 12 categories and 1 series in beds.",
+  "image_filename": "pp_0138683e.png",
+  "spec": {
+    "seed": 20473918,
+    "spec_hash": "cc35c26e194a1452",
+    "chart_type": "bar",
+    "theme_id": "hospital_bed_occupancy",
+    "domain": "Healthcare Ops",
+    "title": "Hospital Bed Occupancy by Clinical Ward",
+    "display_title": "Hospital Bed Occupancy by Clinical Ward",
+    "x_label": "Hospital Ward",
+    "y_label": "Occupied Beds",
+    "secondary_y_label": null,
+    "units": "beds",
+    "categories": [
+      "Cardiology",
+      "Orthopedics",
+      "Neurology",
+      "Oncology",
+      "Pediatrics",
+      "General Med",
+      "ICU North",
+      "ICU South",
+      "Maternity",
+      "Pulmonology",
+      "Nephrology",
+      "Trauma"
+    ],
+    "series": [
+      {
+        "name": "Weekday Avg",
+        "values": [
+          35.0,
+          70.0,
+          25.0,
+          145.0,
+          55.0,
+          110.0,
+          130.0,
+          90.0,
+          80.0,
+          155.0,
+          100.0,
+          45.0
+        ],
+        "color": "#1D4ED8",
+        "secondary_axis": false,
+        "x_values": null
+      }
+    ],
+    "active_challenges": [
+      "no_data_labels",
+      "truncated_y_axis",
+      "low_res_or_jpeg_noise"
+    ],
+    "render_options": {
+      "show_data_labels": false,
+      "y_min": 20.0,
+      "y_max": 160.0,
+      "y_minor_step": 5.0,
+      "y_major_step": 20.0,
+      "secondary_y_min": null,
+      "secondary_y_max": null,
+      "secondary_y_minor_step": null,
+      "log_scale": false,
+      "legend_position": "upper_right",
+      "x_label_rotation": 0,
+      "dense_gridlines": false,
+      "jpeg_noise": true,
+      "is_donut": false,
+      "reference_threshold": null,
+      "reference_label": null,
+      "misleading_callout": null,
+      "figure_width_px": 1000,
+      "figure_height_px": 640,
+      "dpi": 100
+    },
+    "anti_leak_v2": true
+  },
+  "verification": {
+    "verification_tier": "pixel-verified",
+    "render_fidelity": {
+      "passed": true,
+      "detail": "Pixel reader recovered 12 values; max error 0.50%, mean error 0.28%.",
+      "metrics": {
+        "max_error_ratio": 0.00497,
+        "mean_error_ratio": 0.00282,
+        "plot_box": [
+          100,
+          950,
+          90,
+          550
+        ]
+      }
+    },
+    "answer_recomputed": {
+      "passed": true,
+      "detail": "Recomputed: Pulmonology",
+      "metrics": {
+        "recomputed_answer": "Pulmonology"
+      }
+    },
+    "differential_check": {
+      "passed": true,
+      "detail": "Differential answer logic agrees with primary.",
+      "metrics": {}
+    },
+    "uniqueness_and_margin": {
+      "passed": true,
+      "detail": "Uniqueness verified and Margin checks passed (min adjacent gap 7.14% of span).",
+      "metrics": {
+        "min_adjacent_gap_ratio": 0.0714
+      }
+    },
+    "name_color_consistency": {
+      "passed": true,
+      "detail": "All category and series names are color-neutral.",
+      "metrics": {
+        "conflicts": []
+      }
+    },
+    "text_only_control": {
+      "passed": true,
+      "detail": "Text-only control (gemini-3.1-flash-lite) answered 'Maternity' -> failed without image (image required)",
+      "metrics": {
+        "model": "gemini-3.1-flash-lite",
+        "solved_without_image": false,
+        "parsed_answer": "Maternity"
+      }
+    },
+    "all_deterministic_passed": true,
+    "max_pixel_error_ratio": 0.00497
+  }
+}

@@ -1,4 +1,4 @@
-# PixelProof 2-Minute Demo Script (`PASTE_VIDEO_URL_HERE`)
+# PixelProof 2-Minute Demo Script (`https://drive.google.com/file/d/1bsJkubywVqyeiMoMfp5mRB_XnV1PXkZ2/view?usp=sharing`)
 
 > Live Web App under test: https://pixelproof-visual-task-factory.onrender.com (local mirror: `http://127.0.0.1:8000`)
 
@@ -11,4 +11,4 @@
 - **1:10 – 1:40 | The Hard-Split Collapse & Paired Comparison (`#results`):**
   Scroll to the Evaluation & Validation Dashboard. Point out the muted **Probe runs** strip (`n/a (n = 12/8/5)`), the **Paired Comparison** (`gemini-3.1-flash-lite` `76.4%` vs `gemini-3.5-flash-lite` `74.8%` on identical `250` Image-Required Core tasks, `Δ = +1.60pp`, McNemar *p* = `0.57`), and toggle **Standard (`216`) -> Hard (`96`)** to show both full models collapsing by ~29–30pp (`85.5% -> 55.8%` and `83.8% -> 54.5%`) while single `Standard` challenges alone rarely break significance.
 - **1:40 – 2:00 | Failure Gallery, Honest Limitations & Close (`#results` -> `#dataset`):**
-  Click **"Show more"** inside a grouped Failure Gallery card showing full MCQ option text (`D (87)` vs `A (62)`) and chain-of-thought reasoning (`pp_0139e390` — answer-before-reason prompt limitation), note free-tier probe limits and synthetic-vs-PDF scope, and close at the downloadable `.zip` bundle (`#dataset`).
+  Click **"Show more"** inside a grouped Failure Gallery card showing full MCQ option text (`D (87)` vs `A (62)`) and chain-of-thought reasoning (`pp_0139e390` — answer-before-reason prompt limitation), note free-tier probe limits and synthetic-to-real scope, and close at the downloadable `.zip` bundle (`#dataset`).

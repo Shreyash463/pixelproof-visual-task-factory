@@ -1,0 +1,75 @@
+{
+  "dataset_version": "2.0.0",
+  "total_attempted": 462,
+  "total_accepted": 312,
+  "total_dropped": 150,
+  "drop_rate": 0.3247,
+  "pass_rates_by_check": {
+    "render_fidelity": 1.0,
+    "answer_recomputed": 1.0,
+    "differential_check": 1.0,
+    "uniqueness_and_margin": 1.0,
+    "name_color_consistency": 1.0,
+    "all_deterministic": 1.0
+  },
+  "pass_rates_by_chart_type": {
+    "bar": {
+      "count": 59.0,
+      "render_fidelity": 1.0,
+      "answer_recomputed": 1.0,
+      "differential_check": 1.0,
+      "uniqueness_and_margin": 1.0,
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00263
+    },
+    "grouped_bar": {
+      "count": 53.0,
+      "render_fidelity": 1.0,
+      "answer_recomputed": 1.0,
+      "differential_check": 1.0,
+      "uniqueness_and_margin": 1.0,
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00263
+    },
+    "stacked_bar": {
+      "count": 46.0,
+      "render_fidelity": 1.0,
+      "answer_recomputed": 1.0,
+      "differential_check": 1.0,
+      "uniqueness_and_margin": 1.0,
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00457
+    },
+    "line": {
+      "count": 60.0,
+      "render_fidelity": 1.0,
+      "answer_recomputed": 1.0,
+      "differential_check": 1.0,
+      "uniqueness_and_margin": 1.0,
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00564
+    },
+    "pie_donut": {
+      "count": 46.0,
+      "render_fidelity": 1.0,
+      "answer_recomputed": 1.0,
+      "differential_check": 1.0,
+      "uniqueness_and_margin": 1.0,
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.0023
+    },
+    "scatter": {
+      "count": 48.0,
+      "render_fidelity": 1.0,
+      "answer_recomputed": 1.0,
+      "differential_check": 1.0,
+      "uniqueness_and_margin": 1.0,
+      "name_color_consistency": 1.0,
+      "mean_pixel_error_ratio": 0.00226
+    }
+  },
+  "mean_pixel_error_ratio": 0.00339,
+  "max_pixel_error_ratio": 0.01467,
+  "pixel_verified_count": 312,
+  "construction_verified_count": 0
+}

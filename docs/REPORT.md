@@ -105,5 +105,5 @@ Both `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite` evaluated all `312` tas
 
 - **GitHub Repository:** https://github.com/Shreyash463/pixelproof-visual-task-factory
 - **Live Web App:** https://pixelproof-visual-task-factory.onrender.com
-- **Demo Video:** PASTE_VIDEO_URL_HERE
+- **Demo Video:** https://drive.google.com/file/d/1bsJkubywVqyeiMoMfp5mRB_XnV1PXkZ2/view?usp=sharing
 

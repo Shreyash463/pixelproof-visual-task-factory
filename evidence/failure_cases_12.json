@@ -1,0 +1,442 @@
+[
+  {
+    "task_id": "pp_01388f33",
+    "split": "hard",
+    "chart_type": "grouped_bar",
+    "question_type": "rank_k",
+    "challenges": [
+      "no_data_labels",
+      "low_res_or_jpeg_noise",
+      "gridline_clutter",
+      "reference_line_threshold"
+    ],
+    "image_path": "data/images/pp_01388f33.png",
+    "question": "Within the Managed Ops series, identify the second-highest region.",
+    "reference_answer": "Bengaluru",
+    "why_failed": "hard split (no_data_labels, low_res_or_jpeg_noise, gridline_clutter, reference_line_threshold) on grouped_bar rank_k",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": true,
+        "parsed_answer": "Bengaluru",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash",
+        "is_correct": true,
+        "parsed_answer": "Bengaluru",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "Delhi NCR",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.6-flash",
+        "is_correct": true,
+        "parsed_answer": "Bengaluru",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-4-hydrogen",
+        "is_correct": true,
+        "parsed_answer": "Bengaluru",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_01486d4a",
+    "split": "hard",
+    "chart_type": "scatter",
+    "question_type": "comparison",
+    "challenges": [
+      "no_data_labels",
+      "similar_colors",
+      "truncated_y_axis",
+      "gridline_clutter"
+    ],
+    "image_path": "data/images/pp_01486d4a.png",
+    "question": "Does Peak Shift reach a strictly higher maximum Occupied Beds than Weekday Avg?",
+    "reference_answer": true,
+    "why_failed": "hard split (no_data_labels, similar_colors, truncated_y_axis, gridline_clutter) on scatter comparison",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "False",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash",
+        "is_correct": true,
+        "parsed_answer": "True",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "False",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.6-flash",
+        "is_correct": true,
+        "parsed_answer": "True",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-4-hydrogen",
+        "is_correct": true,
+        "parsed_answer": "True",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_0138dd1d",
+    "split": "hard",
+    "chart_type": "line",
+    "question_type": "ratio_or_percent_change",
+    "challenges": [
+      "no_data_labels",
+      "truncated_y_axis",
+      "low_res_or_jpeg_noise",
+      "dense_categories"
+    ],
+    "image_path": "data/images/pp_0138dd1d.png",
+    "question": "In the Irrigated series, what is the percentage change from 2018 to 2021?",
+    "reference_answer": 7.69,
+    "why_failed": "hard split (no_data_labels, truncated_y_axis, low_res_or_jpeg_noise, dense_categories) on line ratio_or_percent_change",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "0.0",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "12.0",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.6-flash",
+        "is_correct": true,
+        "parsed_answer": "7.69",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-4-hydrogen",
+        "is_correct": true,
+        "parsed_answer": "7.69",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_01390412",
+    "split": "hard",
+    "chart_type": "pie_donut",
+    "question_type": "share_of_total",
+    "challenges": [
+      "no_data_labels",
+      "low_res_or_jpeg_noise",
+      "similar_colors",
+      "misleading_title"
+    ],
+    "image_path": "data/images/pp_01390412.png",
+    "question": "What percentage share of the total does Hyderabad West represent?",
+    "reference_answer": "C",
+    "why_failed": "hard split (no_data_labels, low_res_or_jpeg_noise, similar_colors, misleading_title) on pie_donut share_of_total",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": true,
+        "parsed_answer": "C (32%)",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": true,
+        "parsed_answer": "C (32%)",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.6-flash",
+        "is_correct": true,
+        "parsed_answer": "C (32%)",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-4-hydrogen",
+        "is_correct": true,
+        "parsed_answer": "C (32%)",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_0146018d",
+    "split": "standard",
+    "chart_type": "bar",
+    "question_type": "rank_k",
+    "challenges": [
+      "dense_categories"
+    ],
+    "image_path": "data/images/pp_0146018d.png",
+    "question": "Which state has the third-highest value?",
+    "reference_answer": "Odisha",
+    "why_failed": "standard split (dense_categories) on bar rank_k",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "Maharashtra",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash",
+        "is_correct": true,
+        "parsed_answer": "Odisha",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "Maharashtra",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-4-hydrogen",
+        "is_correct": true,
+        "parsed_answer": "Odisha",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_0139c6db",
+    "split": "hard",
+    "chart_type": "line",
+    "question_type": "difference",
+    "challenges": [
+      "no_data_labels",
+      "truncated_y_axis",
+      "misleading_title",
+      "overlapping_series"
+    ],
+    "image_path": "data/images/pp_0139c6db.png",
+    "question": "What is the absolute difference between Nov and Jul in the 30-Yr Normal series (in mm)?",
+    "reference_answer": 120.0,
+    "why_failed": "hard split (no_data_labels, truncated_y_axis, misleading_title, overlapping_series) on line difference",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "12.7",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "60.0",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_013cf8f4",
+    "split": "hard",
+    "chart_type": "bar",
+    "question_type": "count_above_threshold",
+    "challenges": [
+      "log_scale",
+      "low_res_or_jpeg_noise",
+      "no_data_labels",
+      "misleading_title",
+      "reference_line_threshold"
+    ],
+    "image_path": "data/images/pp_013cf8f4.png",
+    "question": "Count how many channels exceed the threshold of 520 k sessions.",
+    "reference_answer": "A",
+    "why_failed": "hard split (log_scale, low_res_or_jpeg_noise, no_data_labels, misleading_title, reference_line_threshold) on bar count_above_threshold",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "C (3)",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "C (3)",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_0142c152",
+    "split": "hard",
+    "chart_type": "stacked_bar",
+    "question_type": "difference",
+    "challenges": [
+      "no_data_labels",
+      "similar_colors",
+      "dense_categories",
+      "low_res_or_jpeg_noise",
+      "misleading_title"
+    ],
+    "image_path": "data/images/pp_0142c152.png",
+    "question": "What is the absolute difference between Pharmacy and Quick Commerce in combined stacked total (in INR Cr)?",
+    "reference_answer": "A",
+    "why_failed": "hard split (no_data_labels, similar_colors, dense_categories, low_res_or_jpeg_noise, misleading_title) on stacked_bar difference",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "B (330 INR Cr)",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": true,
+        "parsed_answer": "A (360 INR Cr)",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_013797d3",
+    "split": "standard",
+    "chart_type": "line",
+    "question_type": "rank_k",
+    "challenges": [
+      "dense_categories",
+      "overlapping_series"
+    ],
+    "image_path": "data/images/pp_013797d3.png",
+    "question": "For Cloud Services, which quarter ranks third-highest?",
+    "reference_answer": "Q4 FY24",
+    "why_failed": "standard split (dense_categories, overlapping_series) on line rank_k",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "Q1 FY26",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": true,
+        "parsed_answer": "Q4 FY24",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_0138516d",
+    "split": "standard",
+    "chart_type": "pie_donut",
+    "question_type": "rank_k",
+    "challenges": [
+      "low_res_or_jpeg_noise"
+    ],
+    "image_path": "data/images/pp_0138516d.png",
+    "question": "Identify the channel with the third-highest value in 'Share of Monthly Website Sessions by Acquisition Channel'.",
+    "reference_answer": "Paid Search",
+    "why_failed": "standard split (low_res_or_jpeg_noise) on pie_donut rank_k",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": true,
+        "parsed_answer": "Paid Search",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "Social Media",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_0138683e",
+    "split": "hard",
+    "chart_type": "bar",
+    "question_type": "comparison",
+    "challenges": [
+      "no_data_labels",
+      "truncated_y_axis",
+      "low_res_or_jpeg_noise"
+    ],
+    "image_path": "data/images/pp_0138683e.png",
+    "question": "Comparing Maternity and Pulmonology, which one is greater?",
+    "reference_answer": "Pulmonology",
+    "why_failed": "hard split (no_data_labels, truncated_y_axis, low_res_or_jpeg_noise) on bar comparison",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "Maternity",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash",
+        "is_correct": true,
+        "parsed_answer": "Pulmonology",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": true,
+        "parsed_answer": "Pulmonology",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.6-flash",
+        "is_correct": true,
+        "parsed_answer": "Pulmonology",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-4-hydrogen",
+        "is_correct": true,
+        "parsed_answer": "Pulmonology",
+        "brief_reason": ""
+      }
+    ]
+  },
+  {
+    "task_id": "pp_013929f6",
+    "split": "standard",
+    "chart_type": "line",
+    "question_type": "sum_or_total",
+    "challenges": [
+      "similar_colors"
+    ],
+    "image_path": "data/images/pp_013929f6.png",
+    "question": "In the Hybrid Seed series, what is the sum of 2017 and 2020 (in kg/ha)?",
+    "reference_answer": 8400.0,
+    "why_failed": "standard split (similar_colors) on line sum_or_total",
+    "model_answers": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "5400.0",
+        "brief_reason": ""
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "is_correct": false,
+        "parsed_answer": "5400.0",
+        "brief_reason": ""
+      }
+    ]
+  }
+]

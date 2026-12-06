@@ -1,0 +1,164 @@
+{
+  "task_id": "pp_01390412",
+  "seed": 20513810,
+  "spec_hash": "05fb32afb619b1ad",
+  "split": "hard",
+  "chart_type": "pie_donut",
+  "question_type": "share_of_total",
+  "answer_type": "multiple_choice",
+  "difficulty": "hard",
+  "visual_challenges": [
+    "no_data_labels",
+    "low_res_or_jpeg_noise",
+    "similar_colors",
+    "misleading_title"
+  ],
+  "question": "What percentage share of the total does Hyderabad West represent?",
+  "choices": [
+    {
+      "label": "A",
+      "text": "25%"
+    },
+    {
+      "label": "B",
+      "text": "22%"
+    },
+    {
+      "label": "C",
+      "text": "32%"
+    },
+    {
+      "label": "D",
+      "text": "40%"
+    }
+  ],
+  "reference_answer": "C",
+  "tolerance": null,
+  "rationale": "Hyderabad West has value 32 out of total 100, which is 32%.",
+  "alt_text": "Pie chart of Share of Quarterly Fulfilled Orders by Fulfillment Hub, showing 6 categories.",
+  "image_filename": "pp_01390412.png",
+  "spec": {
+    "seed": 20513810,
+    "spec_hash": "05fb32afb619b1ad",
+    "chart_type": "pie_donut",
+    "theme_id": "retail_inventory_shrink",
+    "domain": "Retail Ops",
+    "title": "Share of Quarterly Fulfilled Orders by Fulfillment Hub",
+    "display_title": "Share of Quarterly Fulfilled Orders by Fulfillment Hub",
+    "x_label": "Fulfillment Hub",
+    "y_label": "Share (%)",
+    "secondary_y_label": null,
+    "units": "%",
+    "categories": [
+      "Bhiwandi Hub",
+      "Bengaluru East",
+      "Gurugram Hub",
+      "Hyderabad West",
+      "Chennai Port",
+      "Kolkata North"
+    ],
+    "series": [
+      {
+        "name": "Share (%)",
+        "values": [
+          5.0,
+          14.0,
+          9.0,
+          32.0,
+          22.0,
+          18.0
+        ],
+        "color": "#1E40AF",
+        "secondary_axis": false,
+        "x_values": null
+      }
+    ],
+    "active_challenges": [
+      "no_data_labels",
+      "low_res_or_jpeg_noise",
+      "similar_colors",
+      "misleading_title"
+    ],
+    "render_options": {
+      "show_data_labels": false,
+      "y_min": 0.0,
+      "y_max": 100.0,
+      "y_minor_step": 5.0,
+      "y_major_step": 20.0,
+      "secondary_y_min": null,
+      "secondary_y_max": null,
+      "secondary_y_minor_step": null,
+      "log_scale": false,
+      "legend_position": "upper_right",
+      "x_label_rotation": 0,
+      "dense_gridlines": false,
+      "jpeg_noise": true,
+      "is_donut": false,
+      "reference_threshold": null,
+      "reference_label": null,
+      "misleading_callout": "Logistics Update: Nashik processed the highest order volume",
+      "figure_width_px": 1000,
+      "figure_height_px": 640,
+      "dpi": 100
+    },
+    "anti_leak_v2": true
+  },
+  "verification": {
+    "verification_tier": "pixel-verified",
+    "render_fidelity": {
+      "passed": true,
+      "detail": "Pie/donut pixel area recovery max error 0.32% (limit 1.5%).",
+      "metrics": {
+        "max_error_ratio": 0.0032,
+        "recovered_values": [
+          [
+            4.72,
+            14.31,
+            9.32,
+            31.88,
+            21.84,
+            17.92
+          ]
+        ]
+      }
+    },
+    "answer_recomputed": {
+      "passed": true,
+      "detail": "Recomputed: C",
+      "metrics": {
+        "recomputed_answer": "C"
+      }
+    },
+    "differential_check": {
+      "passed": true,
+      "detail": "Differential MC check matched primary answer.",
+      "metrics": {}
+    },
+    "uniqueness_and_margin": {
+      "passed": true,
+      "detail": "Uniqueness verified and Pie slices >= 5.0% with min pairwise gap 4.0pp.",
+      "metrics": {
+        "min_slice": 5.0,
+        "min_gap_pp": 4.0
+      }
+    },
+    "name_color_consistency": {
+      "passed": true,
+      "detail": "All category and series names are color-neutral.",
+      "metrics": {
+        "conflicts": []
+      }
+    },
+    "text_only_control": {
+      "passed": false,
+      "detail": "Text-only control (gemini-3.1-flash-lite) answered 'C' -> SOLVED without image (flagged)",
+      "metrics": {
+        "model": "gemini-3.1-flash-lite",
+        "solved_without_image": true,
+        "parsed_answer": "C"
+      }
+    },
+    "all_deterministic_passed": true,
+    "max_pixel_error_ratio": 0.0032
+  }
+}

@@ -26,7 +26,7 @@ AI analyst copilots routinely summarize financial decks, hospital ward occupancy
 - **Standard-to-Hard Collapse & Unconfounded Challenges:** Both full models suffer a ~29–30pp collapse on the stacked `hard` split (`85.5% -> 55.8%` on `3.1-flash-lite`; `83.8% -> 54.5%` on `3.5-flash-lite`). Evaluating challenges strictly within `Standard` (`with - without`) reveals no single challenge significantly breaks `gemini-3.1-flash-lite` in isolation (`no_data_labels` `-7.0pp` `[-21.8, +3.7]`); rather, stacking challenges with multi-step arithmetic drives failure.
 
 ### Honest Limitations
-Prompt JSON ordering (`"answer"` requested before `"brief_reason"`), small unranked probe sizes (`< 30` on Flash-class runs), hard-split measurement limited to the two `312/312` models, synthetic Matplotlib-to-PDF domain gap, and free-tier quota limits.
+Prompt JSON ordering (`"answer"` requested before `"brief_reason"`), small unranked probe sizes (`< 30` on Flash-class runs), hard-split measurement limited to the two `312/312` models, synthetic-to-real gap, and free-tier quota limits.
 
 ## Tech Stack
 Python 3.11+, FastAPI, Pydantic v2, matplotlib, NumPy, Pillow, `google-genai`, pytest, ruff, React 18, Vite, TypeScript, Tailwind CSS, GSAP, Lenis, Vitest, Docker, Render Blueprint, GitHub Actions.
@@ -34,6 +34,6 @@ Python 3.11+, FastAPI, Pydantic v2, matplotlib, NumPy, Pillow, `google-genai`, p
 ## Links & Team
 - **Repository:** https://github.com/Shreyash463/pixelproof-visual-task-factory
 - **Live Web App:** https://pixelproof-visual-task-factory.onrender.com
-- **Demo Video:** PASTE_VIDEO_URL_HERE
+- **Demo Video:** https://drive.google.com/file/d/1bsJkubywVqyeiMoMfp5mRB_XnV1PXkZ2/view?usp=sharing
 - **License:** MIT ([LICENSE](file:///c:/Visual%20task%20Factory/LICENSE))
 - **Team:** Solo Engineer — Shreyash Dixit

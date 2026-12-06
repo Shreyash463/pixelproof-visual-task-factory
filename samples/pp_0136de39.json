@@ -1,0 +1,150 @@
+{
+  "task_id": "pp_0136de39",
+  "seed": 20373049,
+  "spec_hash": "b7036fdb3c3db1d4",
+  "split": "standard",
+  "chart_type": "line",
+  "question_type": "sum_or_total",
+  "answer_type": "numeric",
+  "difficulty": "medium",
+  "visual_challenges": [],
+  "question": "Add the values of Wk 02 and Wk 04 for Tier 1 Queue (report in tickets).",
+  "choices": [],
+  "reference_answer": 255.0,
+  "tolerance": 7.5,
+  "rationale": "Wk 02 (135) + Wk 04 (120) = 255 tickets.",
+  "alt_text": "Line chart of Weekly Support Tickets by Issue Category, 7 categories and 2 series in tickets.",
+  "image_filename": "pp_0136de39.png",
+  "spec": {
+    "seed": 20373049,
+    "spec_hash": "b7036fdb3c3db1d4",
+    "chart_type": "line",
+    "theme_id": "support_tickets_category",
+    "domain": "Customer Operations",
+    "title": "Weekly Support Tickets by Issue Category",
+    "display_title": "Weekly Support Tickets by Issue Category",
+    "x_label": "Period",
+    "y_label": "Tickets Resolved",
+    "secondary_y_label": null,
+    "units": "tickets",
+    "categories": [
+      "Wk 01",
+      "Wk 02",
+      "Wk 03",
+      "Wk 04",
+      "Wk 05",
+      "Wk 06",
+      "Wk 07"
+    ],
+    "series": [
+      {
+        "name": "Tier 1 Queue",
+        "values": [
+          225.0,
+          135.0,
+          45.0,
+          120.0,
+          195.0,
+          210.0,
+          60.0
+        ],
+        "color": "#1D4ED8",
+        "secondary_axis": false,
+        "x_values": null
+      },
+      {
+        "name": "Tier 2 Esc",
+        "values": [
+          210.0,
+          165.0,
+          225.0,
+          150.0,
+          135.0,
+          60.0,
+          45.0
+        ],
+        "color": "#EA580C",
+        "secondary_axis": false,
+        "x_values": null
+      }
+    ],
+    "active_challenges": [],
+    "render_options": {
+      "show_data_labels": true,
+      "y_min": 0.0,
+      "y_max": 240.0,
+      "y_minor_step": 15.0,
+      "y_major_step": 60.0,
+      "secondary_y_min": null,
+      "secondary_y_max": null,
+      "secondary_y_minor_step": null,
+      "log_scale": false,
+      "legend_position": "upper_right",
+      "x_label_rotation": 0,
+      "dense_gridlines": false,
+      "jpeg_noise": false,
+      "is_donut": false,
+      "reference_threshold": null,
+      "reference_label": null,
+      "misleading_callout": null,
+      "figure_width_px": 1000,
+      "figure_height_px": 640,
+      "dpi": 100
+    },
+    "anti_leak_v2": false
+  },
+  "verification": {
+    "verification_tier": "pixel-verified",
+    "render_fidelity": {
+      "passed": true,
+      "detail": "Pixel reader recovered 14 values; max error 0.27%, mean error 0.16%.",
+      "metrics": {
+        "max_error_ratio": 0.00272,
+        "mean_error_ratio": 0.00155,
+        "plot_box": [
+          99,
+          949,
+          89,
+          549
+        ]
+      }
+    },
+    "answer_recomputed": {
+      "passed": true,
+      "detail": "Recomputed: 254.09",
+      "metrics": {
+        "recomputed_answer": 254.09
+      }
+    },
+    "differential_check": {
+      "passed": true,
+      "detail": "Differential answer logic agrees with primary.",
+      "metrics": {}
+    },
+    "uniqueness_and_margin": {
+      "passed": true,
+      "detail": "Uniqueness verified and Margin checks passed (min adjacent gap 6.25% of span).",
+      "metrics": {
+        "min_adjacent_gap_ratio": 0.0625
+      }
+    },
+    "name_color_consistency": {
+      "passed": true,
+      "detail": "All category and series names are color-neutral.",
+      "metrics": {
+        "conflicts": []
+      }
+    },
+    "text_only_control": {
+      "passed": true,
+      "detail": "Text-only control (gemini-3.5-flash-lite) answered '25.0' -> failed without image (image required)",
+      "metrics": {
+        "model": "gemini-3.5-flash-lite",
+        "solved_without_image": false,
+        "parsed_answer": 25.0
+      }
+    },
+    "all_deterministic_passed": true,
+    "max_pixel_error_ratio": 0.00272
+  }
+}

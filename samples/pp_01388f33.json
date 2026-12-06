@@ -1,0 +1,179 @@
+{
+  "task_id": "pp_01388f33",
+  "seed": 20483891,
+  "spec_hash": "fbd6987ff2c216b2",
+  "split": "hard",
+  "chart_type": "grouped_bar",
+  "question_type": "rank_k",
+  "answer_type": "categorical",
+  "difficulty": "hard",
+  "visual_challenges": [
+    "no_data_labels",
+    "low_res_or_jpeg_noise",
+    "gridline_clutter",
+    "reference_line_threshold"
+  ],
+  "question": "Within the Managed Ops series, identify the second-highest region.",
+  "choices": [],
+  "reference_answer": "Bengaluru",
+  "tolerance": null,
+  "rationale": "Descending order: Mumbai Metro (270), Bengaluru (260), Delhi NCR (240); the 2nd highest is Bengaluru.",
+  "alt_text": "Grouped bar chart of Quarterly Enterprise Revenue by Region, 8 categories and 3 series in INR Cr.",
+  "image_filename": "pp_01388f33.png",
+  "spec": {
+    "seed": 20483891,
+    "spec_hash": "fbd6987ff2c216b2",
+    "chart_type": "grouped_bar",
+    "theme_id": "inr_revenue_region",
+    "domain": "Finance",
+    "title": "Quarterly Enterprise Revenue by Region",
+    "display_title": "Quarterly Enterprise Revenue by Region",
+    "x_label": "Region",
+    "y_label": "Revenue (INR Crore)",
+    "secondary_y_label": null,
+    "units": "INR Cr",
+    "categories": [
+      "Mumbai Metro",
+      "Bengaluru",
+      "Delhi NCR",
+      "Hyderabad",
+      "Pune",
+      "Chennai",
+      "Ahmedabad",
+      "Kolkata"
+    ],
+    "series": [
+      {
+        "name": "Cloud Services",
+        "values": [
+          240.0,
+          120.0,
+          220.0,
+          190.0,
+          80.0,
+          150.0,
+          260.0,
+          230.0
+        ],
+        "color": "#1D4ED8",
+        "secondary_axis": false,
+        "x_values": null
+      },
+      {
+        "name": "Managed Ops",
+        "values": [
+          270.0,
+          260.0,
+          240.0,
+          180.0,
+          50.0,
+          160.0,
+          120.0,
+          190.0
+        ],
+        "color": "#EA580C",
+        "secondary_axis": false,
+        "x_values": null
+      },
+      {
+        "name": "Advisory",
+        "values": [
+          50.0,
+          210.0,
+          160.0,
+          240.0,
+          140.0,
+          100.0,
+          130.0,
+          220.0
+        ],
+        "color": "#059669",
+        "secondary_axis": false,
+        "x_values": null
+      }
+    ],
+    "active_challenges": [
+      "no_data_labels",
+      "low_res_or_jpeg_noise",
+      "gridline_clutter",
+      "reference_line_threshold"
+    ],
+    "render_options": {
+      "show_data_labels": false,
+      "y_min": 0.0,
+      "y_max": 280.0,
+      "y_minor_step": 10.0,
+      "y_major_step": 40.0,
+      "secondary_y_min": null,
+      "secondary_y_max": null,
+      "secondary_y_minor_step": null,
+      "log_scale": false,
+      "legend_position": "upper_right",
+      "x_label_rotation": 0,
+      "dense_gridlines": true,
+      "jpeg_noise": true,
+      "is_donut": false,
+      "reference_threshold": 65.0,
+      "reference_label": "Target: 65 INR Cr",
+      "misleading_callout": null,
+      "figure_width_px": 1000,
+      "figure_height_px": 640,
+      "dpi": 100
+    },
+    "anti_leak_v2": true
+  },
+  "verification": {
+    "verification_tier": "pixel-verified",
+    "render_fidelity": {
+      "passed": true,
+      "detail": "Pixel reader recovered 24 values; max error 0.47%, mean error 0.26%.",
+      "metrics": {
+        "max_error_ratio": 0.00466,
+        "mean_error_ratio": 0.00258,
+        "plot_box": [
+          100,
+          950,
+          90,
+          550
+        ]
+      }
+    },
+    "answer_recomputed": {
+      "passed": true,
+      "detail": "Recomputed: Bengaluru",
+      "metrics": {
+        "recomputed_answer": "Bengaluru"
+      }
+    },
+    "differential_check": {
+      "passed": true,
+      "detail": "Differential answer logic agrees with primary.",
+      "metrics": {}
+    },
+    "uniqueness_and_margin": {
+      "passed": true,
+      "detail": "Uniqueness verified and Margin checks passed (min adjacent gap 3.57% of span).",
+      "metrics": {
+        "min_adjacent_gap_ratio": 0.0357
+      }
+    },
+    "name_color_consistency": {
+      "passed": true,
+      "detail": "All category and series names are color-neutral.",
+      "metrics": {
+        "conflicts": []
+      }
+    },
+    "text_only_control": {
+      "passed": false,
+      "detail": "Text-only control (gemini-3.1-flash-lite) answered 'Bengaluru' -> SOLVED without image (flagged)",
+      "metrics": {
+        "model": "gemini-3.1-flash-lite",
+        "solved_without_image": true,
+        "parsed_answer": "Bengaluru"
+      }
+    },
+    "all_deterministic_passed": true,
+    "max_pixel_error_ratio": 0.00466
+  }
+}
