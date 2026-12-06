@@ -1,11 +1,24 @@
 # PixelProof
 
+[![PixelProof CI](https://github.com/Shreyash463/pixelproof-visual-task-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/Shreyash463/pixelproof-visual-task-factory/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-orange)](https://pixelproof-visual-task-factory.onrender.com)
+
 > **Synthetic charts. Provable answers. Real model failures.**  
-> *Innodata AI Hackathon 2026 — Track 2: Visual Task Factory*
+> *Innodata AI Hackathon 2026 — Track 2: Visual Task Factory*  
+> **Live App:** https://pixelproof-visual-task-factory.onrender.com | **Demo Video:** PASTE_VIDEO_URL_HERE
 
-PixelProof is an end-to-end visual benchmark factory that synthesizes realistic business and operations charts from a single deterministic `ChartSpec`, derives provable reference answers and rationales without touching any LLM, independently re-reads the plotted values directly from the image pixels with a non-ML checker (`render_fidelity`) alongside four other deterministic checks, and evaluates frontier multimodal models while isolating true visual grounding from text priors.
+## Results at a Glance
 
-## Architecture
+- **Corpus & Splits:** `312` verified tasks (`216` standard + `96` stacked hard-split), `84.3%` (`263/312`) with `>= 1` visual challenge (`6.79 MB` PNG bundle).
+- **Non-ML Independent Verification:** `100.00%` (`1,560/1,560` checks) across 5 deterministic gates (`0.339%` mean pixel error, `1.467%` max, threshold `1.500%`).
+- **Text-Only Control (`312/312`):** `19.87%` overall (`[15.8%, 24.7%]` vs `11.22%` random chance), isolating **`250 / 312` Image-Required Core** tasks (`173` standard, `77` hard).
+- **Paired Full-Corpus Comparison (`250` shared core tasks):** `gemini-3.1-flash-lite` = **`76.40%`** (`191/250`) vs `gemini-3.5-flash-lite` = **`74.80%`** (`187/250`); paired Δ = `+1.60 pp` (`[-2.58, +5.79] pp`, McNemar *p* = `0.5716`).
+- **Standard vs. Hard Split Collapse (`~29–30pp`):** `gemini-3.1-flash-lite` drops `85.5% -> 55.8%`; `gemini-3.5-flash-lite` drops `83.8% -> 54.5%` (while 3 Flash probe runs `n <= 12` are unranked).
+
+## Overview & Architecture
+
+PixelProof synthesizes business and operational charts from a deterministic `ChartSpec`, derives provable answers without touching any LLM, re-reads the plotted values directly from the image pixels with a non-ML checker alongside four other deterministic checks, and benchmarks multimodal models while isolating true visual grounding from text priors.
 
 ```mermaid
 flowchart LR
@@ -25,17 +38,9 @@ flowchart LR
     Eval --> Summary["summary.json + docs/RESULTS.md"]
 ```
 
-## Snapshot (v2.0.0 — Verified Run Outputs)
+## Unconfounded Challenge Finding (`with - without`; negative = worse)
 
-- **Verified Dataset:** `312` tasks (`216` standard + `96` hard split; `6` chart types × `11` question types), `263/312` (`84.3%`) with `≥ 1` composable visual challenge (`6.79 MB` total PNG bundle, `22.3 KB` avg).
-- **Independent Verification (`1,560 / 1,560` checks):** `100.00%` pass rate across `render_fidelity` (`312/312` pixel-verified; mean error `0.339%`, max `1.467%`, limit `1.500%`), `answer_recomputed`, `differential_check`, `uniqueness_and_margin`, and `name_color_consistency`.
-- **Text-Only Control Baseline (`312/312` complete):** `19.87%` overall accuracy (95% Wilson CI `[15.8%, 24.7%]` vs `11.22%` chance baseline), isolating **`250 / 312` Image-Required Core** tasks (`173/216` standard, `77/96` hard). Leakage breakdown documented in [docs/LEAKAGE_ANALYSIS.md](file:///c:/Visual%20task%20Factory/docs/LEAKAGE_ANALYSIS.md).
-- **Compared Models (`MIN_TASKS_FOR_COMPARISON = 30`, Headline: Image-Required Core):**
-  - `gemini-3.1-flash-lite` (`312/312` complete): **`76.40%`** core (`191/250`, 95% CI `[70.8%, 81.2%]`; All Tasks `78.21%`) — **Standard Core `85.5%`** (`148/173`) -> **Hard Core `55.8%`** (`43/77`), a `-29.7pp` drop; avg latency `8,033 ms`.
-  - `gemini-3.5-flash-lite` (`312/312` complete): **`74.80%`** core (`187/250`, 95% CI `[69.1%, 79.8%]`; All Tasks `75.64%`) — **Standard Core `83.8%`** (`145/173`) -> **Hard Core `54.5%`** (`42/77`), a `-29.3pp` drop; avg latency `9,917 ms`.
-  - **Paired Comparison on identical 250 core tasks (Newcombe Method 10 / McNemar exact):** `gemini-3.1-flash-lite` vs `gemini-3.5-flash-lite` = `+1.60 pp` (95% CI `[-2.58, +5.79] pp`, *p* = `0.5716`; both right = `175`, only `3.1` = `16`, only `3.5` = `12`, both wrong = `47`).
-  - **Probe runs (`< 30` tasks, not compared/ranked):** `gemini-4-hydrogen` (`n=12`), `gemini-3.6-flash` (`n=8`), `gemini-3.5-flash` (`n=5`) — stopped early by free-tier Flash quota.
-- **Unconfounded Challenge Finding (sign: `with - without`, negative = worse):** Within the `standard` split, no single challenge breaks `gemini-3.1-flash-lite` significantly on its own (all 13 CIs cross zero; e.g. `no_data_labels` `-7.0pp` `[-21.8, +3.7]`, `misleading_title` `-7.2pp` `[-23.3, +4.0]`), and `(split, question_type)` stratified CIs likewise cross zero across both models. The large accuracy collapse (`~29–30pp`, measured on both `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`) occurs when **multiple visual challenges stack with multi-step arithmetic/ranking (`sum_or_total`, `rank_k`, `count_above_threshold`) in the `hard` split**.
+Evaluating single challenges strictly within the `standard` split (`n = 216`) avoids confounding with the `hard` split (where every task stacks `>= 2` challenges including `no_data_labels`). On `gemini-3.1-flash-lite`, no single challenge reaches statistical significance alone inside `standard` (all 13 CIs cross `0`, e.g., `no_data_labels` `-7.0pp` `[-21.8, +3.7]`, `misleading_title` `-7.2pp` `[-23.3, +4.0]`), and `(split, question_type)` stratified CIs cross `0` across both compared models. The ~29–30 percentage point drop occurs when multiple visual perturbations stack with multi-step arithmetic and tighter margins in the `hard` split.
 
 ## Quickstart (Windows & Cross-Platform)
 
@@ -58,7 +63,7 @@ Push-Location frontend; npm.cmd install; npm.cmd run build; Pop-Location
 .\.venv\Scripts\python.exe -m uvicorn pixelproof.api.app:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-## CLI Commands
+## CLI & Deployment
 
 | Command | Purpose |
 | --- | --- |
@@ -67,34 +72,29 @@ Push-Location frontend; npm.cmd install; npm.cmd run build; Pop-Location
 | `python -m pixelproof evaluate [--mock] [--secondary-limit N]` | Run resumable, rate-limited Gemini evaluation (text-only + multi-model image) |
 | `python -m pixelproof report` | Generate `data/results/summary.json` and `docs/RESULTS.md` |
 | `python -m pixelproof serve` | Serve the FastAPI API and built React frontend on port `8000` |
-| `python -m pixelproof all` | Run generate -> validate -> evaluate -> report end to end |
+| `python scripts/set_urls.py <live_url> <video_url>` | Patch live and demo video URL placeholders across docs |
 
-## Web Application & API Endpoints
-
-- `GET /api/health` — Liveness & task count
-- `GET /api/meta` — Dataset version, split counts (`standard_tasks`, `hard_tasks`), `models_compared`, `probe_runs`, `comparison_threshold=30`, live quota (`LIVE_EVAL_DAILY_CAP=20`)
-- `GET /api/tasks` — Filter by `split`, `chart_type`, `question_type`, `difficulty`, `challenge`, `q`
-- `GET /api/tasks/{task_id}` & `GET /api/tasks/{task_id}/image` — Full provenance & ETag-cached PNG
-- `GET /api/results/summary` & `GET /api/results/failures` — Real benchmark aggregates (paired comparisons, within-split challenge deltas, task-grouped failures with MCQ choice text & pagination)
-- `POST /api/generate` & `POST /api/evaluate-one` — Live verified generation & quota-guarded Gemini test (`requested_model`, `answered_by_model`, `fallback_used`)
-- `GET /api/dataset/download` — Streaming `.zip` bundle (tasks JSONL, PNGs, validation & summary reports)
+See [docs/DEPLOY.md](file:///c:/Visual%20task%20Factory/docs/DEPLOY.md) for Render Blueprint deployment instructions (`LIVE_EVAL_DAILY_CAP=20`).
 
 ## Verification
 
-- **Python checks:** `.\.venv\Scripts\python.exe -m ruff check pixelproof tests scripts` and `.\.venv\Scripts\python.exe -m pytest --cov=pixelproof` (`22` tests, `91%` coverage).
-- **Frontend checks:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test` (`6` Vitest tests), `npm.cmd run build`.
+- **Python checks:** `.\.venv\Scripts\python.exe -m ruff check pixelproof tests scripts` and `.\.venv\Scripts\python.exe -m pytest --cov=pixelproof`.
+- **Frontend checks:** `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`.
 
 ## Repository Layout
 
-- `pixelproof/` — Generator (`themes.py`, `challenges.py`, `specs.py`, `renderers/`), Questions (`answers.py`, `templates.py`), Validation (`render_fidelity.py`, `name_color.py`, `differential.py`, `uniqueness.py`, `margin.py`, `pipeline.py`), Evaluation (`adapters/`, `ratelimit.py`, `scoring.py`, `runner.py`, `stats.py`), and FastAPI server (`api/`).
+- `pixelproof/` — Generator, pure question engine, 5-gate validation, evaluation runner/stats, and FastAPI server.
 - `frontend/` — React 18 + Vite + TypeScript + Tailwind + GSAP + Lenis web interface.
 - `data/` — Committed `tasks.jsonl` (`312` tasks), `312` optimized PNGs (`6.79 MB`), `validation_report.json`, JSONL predictions, and `summary.json`.
-- `docs/` — [REPORT.md](file:///c:/Visual%20task%20Factory/docs/REPORT.md), [RESULTS.md](file:///c:/Visual%20task%20Factory/docs/RESULTS.md), [LEAKAGE_ANALYSIS.md](file:///c:/Visual%20task%20Factory/docs/LEAKAGE_ANALYSIS.md), [DEPLOY.md](file:///c:/Visual%20task%20Factory/docs/DEPLOY.md), [ARCHITECTURE.md](file:///c:/Visual%20task%20Factory/docs/ARCHITECTURE.md), [DATASET_CARD.md](file:///c:/Visual%20task%20Factory/docs/DATASET_CARD.md), [DECISIONS.md](file:///c:/Visual%20task%20Factory/docs/DECISIONS.md), [DEMO_SCRIPT.md](file:///c:/Visual%20task%20Factory/docs/DEMO_SCRIPT.md).
+- `docs/` — [REPORT.md](file:///c:/Visual%20task%20Factory/docs/REPORT.md), [RESULTS.md](file:///c:/Visual%20task%20Factory/docs/RESULTS.md), [LEAKAGE_ANALYSIS.md](file:///c:/Visual%20task%20Factory/docs/LEAKAGE_ANALYSIS.md), [DEPLOY.md](file:///c:/Visual%20task%20Factory/docs/DEPLOY.md), [SUBMISSION_CHECKLIST.md](file:///c:/Visual%20task%20Factory/docs/SUBMISSION_CHECKLIST.md), [ARCHITECTURE.md](file:///c:/Visual%20task%20Factory/docs/ARCHITECTURE.md), [DATASET_CARD.md](file:///c:/Visual%20task%20Factory/docs/DATASET_CARD.md), [DECISIONS.md](file:///c:/Visual%20task%20Factory/docs/DECISIONS.md), [DEMO_SCRIPT.md](file:///c:/Visual%20task%20Factory/docs/DEMO_SCRIPT.md).
 
 ## Limitations
 
-- Synthetic `matplotlib` styling does not capture every real-world PDF layout, hand-drawn annotation, or multi-panel dashboard artifact.
-- Only `gemini-3.1-flash-lite` (`312/312`) and `gemini-3.5-flash-lite` (`312/312`) reached the `MIN_TASKS_FOR_COMPARISON = 30` threshold; free-tier Flash-class quotas capped `gemini-4-hydrogen` (`12`), `gemini-3.6-flash` (`8`), and `gemini-3.5-flash` (`5`) as unranked probe runs. Hard-split conclusions are therefore measured strictly on the two full Flash-Lite models.
+1. **Evaluation Prompt JSON Field Ordering:** The evaluation prompt (`PROMPT_VERSION = v1.0`) requests `"answer"` before `"brief_reason"`, so models occasionally commit to a wrong answer token and then reason their way to the correct value inside `brief_reason` (observed explicitly in long failure explanations such as `pp_0139e390`). This ordering can understate model capability and is documented for future reasoning-first ablations (existing results were left untouched).
+2. **Small Probe Coverage for Secondary Flash Models:** `gemini-4-hydrogen` (`12`), `gemini-3.6-flash` (`8`), and `gemini-3.5-flash` (`5`) remain below `MIN_TASKS_FOR_COMPARISON = 30` and are isolated as unranked probe runs.
+3. **Hard-Split Evaluation Scope:** The ~29–30pp Standard-to-Hard collapse is measured strictly on the two models covering all `312` tasks (`gemini-3.1-flash-lite`: `312/312`; `gemini-3.5-flash-lite`: `312/312`).
+4. **Synthetic-to-Real Gap:** Matplotlib `Agg` plots do not replicate every multi-panel executive PDF layout, embedded table hybrid, or scanned hand annotation.
+5. **Free-Tier Quota Caps:** Daily and per-minute API limits on Google AI Studio restrict interactive and batch throughput (`LIVE_EVAL_DAILY_CAP = 20` on the web deployment).
 
 ## License
 

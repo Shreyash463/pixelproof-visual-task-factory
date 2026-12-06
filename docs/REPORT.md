@@ -93,7 +93,17 @@ Both `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite` evaluated all `312` tas
 
 ## 7. Honest Limitations & Future Work
 
-- **Small Coverage on Stronger/Secondary Models:** Free-tier daily quotas stopped `gemini-4-hydrogen` (`n = 12`), `gemini-3.6-flash` (`n = 8`), and `gemini-3.5-flash` (`n = 5`) well below `MIN_TASKS_FOR_COMPARISON = 30`. Those runs are explicitly muted as probe runs and never ranked.
-- **Hard-Split Scope:** Because probe models lacked statistical coverage, the `-29pp` Standard-to-Hard collapse is established strictly across the two full Flash-Lite models (`gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`, `312/312` each).
-- **Free-Tier Operational Limits:** Rate-limit (`12 RPM`) and daily caps limit throughput; production deployments enforce `LIVE_EVAL_DAILY_CAP = 20` on interactive Live Lab requests.
-- **Synthetic-to-Real Gap:** Deterministic Matplotlib `Agg` plots capture foundational quantitative perception cleanly, though real enterprise PDFs also introduce merged tables, nested multi-panel dashboards, and stylized hand annotations.
+1. **Answer-Before-Reasoning JSON Prompt Order:** The evaluation prompt (`v1.0`) requests `"answer"` before `"brief_reason"`. Inspecting raw responses confirms cases where a model outputs an initial guess in `"answer"` and then works out the right value inside `"brief_reason"` (e.g., `pp_0139e390`). This field order can understate raw reasoning capability and is retained here for consistency across runs while documented as a top candidate for CoT-first ablation in future versions.
+2. **Unranked Secondary Probe Coverage (`< 30` Tasks):** Free-tier daily quotas stopped `gemini-4-hydrogen` (`n = 12`), `gemini-3.6-flash` (`n = 8`), and `gemini-3.5-flash` (`n = 5`) below `MIN_TASKS_FOR_COMPARISON = 30`. They are muted as probe runs (`n/a (n = X)`) and never statistically compared.
+3. **Hard-Split Scope (`2` Full Models):** The `-29.7pp` (`85.5% -> 55.8%`) and `-29.3pp` (`83.8% -> 54.5%`) Standard-to-Hard collapses are measured strictly on `gemini-3.1-flash-lite` (`312/312`) and `gemini-3.5-flash-lite` (`312/312`).
+4. **Synthetic-to-Real Gap:** Deterministic Matplotlib `Agg` plots capture foundational quantitative perception cleanly, though real enterprise PDFs also introduce merged tables, nested multi-panel dashboards, and stylized hand annotations.
+5. **Free-Tier Operational & API Quota Limits:** Upstream daily and per-minute caps constrain large-scale sweeps; the hosted Live Lab enforces `LIVE_EVAL_DAILY_CAP = 20` per server instance to preserve interactive availability.
+
+---
+
+## 8. Project Links
+
+- **GitHub Repository:** https://github.com/Shreyash463/pixelproof-visual-task-factory
+- **Live Web App:** https://pixelproof-visual-task-factory.onrender.com
+- **Demo Video:** PASTE_VIDEO_URL_HERE
+
