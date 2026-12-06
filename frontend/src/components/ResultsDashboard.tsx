@@ -12,6 +12,7 @@ import type {
   SummaryResponse,
 } from "../types/api";
 import { LabButton } from "./InteractiveEffects";
+import { TruncatedReason } from "./TruncatedReason";
 
 interface ResultsDashboardProps {
   meta?: MetaResponse | null;
@@ -278,20 +279,20 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
 
   return (
     <section id="results" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-lab-blueBright">
-            Empirical Benchmark
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
-            Evaluation &amp; Validation Dashboard
-          </h2>
-        </div>
+      <div className="space-y-2">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-lab-blueBright">
+              Empirical Benchmark
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+              Evaluation &amp; Validation Dashboard
+            </h2>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-3">
           {hasHardSplit && (
             <div
-              className="inline-flex rounded-xl border border-lab-border bg-lab-surface p-1 text-xs font-mono"
+              className="inline-flex self-start lg:self-auto rounded-xl border border-lab-border bg-lab-surface p-1 text-xs font-mono shrink-0"
               role="group"
               aria-label="Dashboard split filter"
             >
@@ -319,14 +320,14 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
               })}
             </div>
           )}
-
-          {summary && (
-            <span className="font-mono text-xs text-lab-muted">
-              <strong className="text-white">{statusText}</strong>
-              {summary.prompt_version ? ` • Prompt ${summary.prompt_version}` : ""}
-            </span>
-          )}
         </div>
+
+        {summary && (
+          <p className="font-mono text-xs text-lab-muted">
+            <strong className="text-white">{statusText}</strong>
+            {summary.prompt_version ? ` • Prompt ${summary.prompt_version}` : ""}
+          </p>
+        )}
       </div>
 
       {loading && <div className="mt-8 text-sm text-lab-muted">Loading results summary…</div>}
@@ -429,7 +430,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
             </div>
 
             {comparedNames.length > 0 && (
-              <table className="w-full text-left text-xs font-mono">
+              <table className="w-full min-w-[760px] text-left text-xs font-mono">
                 <thead className="border-b border-lab-border text-lab-muted">
                   <tr>
                     <th className="py-2 pr-4">Model</th>
@@ -457,11 +458,13 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                           isSelected ? "bg-lab-blue/15 text-white" : "hover:bg-white/5 text-slate-200"
                         }`}
                       >
-                        <td className="py-3 pr-4 font-semibold">
-                          {m.model}{" "}
-                          <span className="ml-1 rounded bg-lab-card px-1.5 py-0.5 text-[10px] text-lab-muted">
-                            {m.role} • {m.status}
-                          </span>
+                        <td className="py-3 pr-4 font-semibold min-w-[210px]">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="whitespace-nowrap">{m.model}</span>
+                            <span className="inline-block whitespace-nowrap rounded bg-lab-card px-1.5 py-0.5 text-[10px] text-lab-muted">
+                              {m.role} • {m.status}
+                            </span>
+                          </div>
                         </td>
                         <td className="py-3 pr-4">
                           {sb.overall.total}/{selectedSplit === "all" ? m.total_dataset_tasks : (summary.dataset.by_split?.[selectedSplit] ?? sb.overall.total)}
@@ -705,7 +708,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                 {filteredDisagreements.slice(0, 6).map((d) => (
                   <article
                     key={d.task_id}
-                    className="rounded-2xl border border-lab-border bg-lab-surface p-4 space-y-3"
+                    className="min-w-0 overflow-hidden rounded-2xl border border-lab-border bg-lab-surface p-4 space-y-3"
                   >
                     <img
                       src={d.image_url}
@@ -715,16 +718,24 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                       loading="lazy"
                       className="w-full h-auto rounded-xl bg-white border border-lab-border"
                     />
-                    <div className="flex items-center justify-between font-mono text-[11px]">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                       <span className="text-lab-blueBright">{d.task_id}</span>
-                      <span className="rounded bg-lab-card px-2 py-0.5 text-slate-300 border border-lab-border">
+                      <span className="rounded bg-lab-card px-2 py-0.5 text-slate-300 border border-lab-border truncate">
                         {d.split} • {d.question_type}
                       </span>
                     </div>
-                    <p className="text-xs font-medium text-white line-clamp-2">{d.question}</p>
-                    <div className="text-[11px] font-mono text-emerald-300">
+                    <p className="text-xs font-medium text-white line-clamp-2 break-words">{d.question}</p>
+                    <div className="text-[11px] font-mono text-emerald-300 break-words">
                       Reference: {d.reference_answer_text ?? String(d.reference_answer)}
                     </div>
+                    {d.question_type === "trend_direction" && d.rationale && (
+                      <div className="rounded bg-lab-bg/80 px-2.5 py-1.5 text-[11px] text-lab-muted border border-lab-border/70 break-words">
+                        <span className="font-mono text-[10px] text-lab-blueBright uppercase">
+                          How the reference is defined:{" "}
+                        </span>
+                        {d.rationale}
+                      </div>
+                    )}
                     <div className="space-y-1.5 border-t border-lab-border/70 pt-2">
                       {(Array.isArray(d.predictions)
                         ? d.predictions
@@ -732,17 +743,20 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                       ).map((p, idx) => (
                         <div
                           key={p.model ?? String(idx)}
-                          className="flex items-center justify-between text-[11px] font-mono rounded bg-lab-bg px-2.5 py-1.5"
+                          className="rounded bg-lab-bg px-2.5 py-1.5 text-[11px] font-mono min-w-0 overflow-hidden"
                         >
-                          <span className="text-slate-200 truncate pr-2">{p.model}</span>
-                          <span
-                            className={
-                              p.is_correct ? "text-emerald-300 shrink-0" : "text-lab-orangeBright shrink-0"
-                            }
-                          >
-                            {p.is_correct ? "PASS" : "FAIL"}:{" "}
-                            {p.parsed_answer_text ?? String(p.parsed_answer ?? "parse_failed")}
-                          </span>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-slate-200 truncate">{p.model}</span>
+                            <span
+                              className={`shrink-0 max-w-[60%] truncate ${
+                                p.is_correct ? "text-emerald-300" : "text-lab-orangeBright"
+                              }`}
+                            >
+                              {p.is_correct ? "PASS" : "FAIL"}:{" "}
+                              {p.parsed_answer_text ?? String(p.parsed_answer ?? "parse_failed")}
+                            </span>
+                          </div>
+                          {p.brief_reason && <TruncatedReason text={p.brief_reason} maxChars={160} />}
                         </div>
                       ))}
                     </div>
@@ -846,7 +860,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                 {galleryItems.map((f) => (
                   <article
                     key={f.task_id}
-                    className="rounded-2xl border border-lab-border bg-lab-surface p-4 space-y-3"
+                    className="min-w-0 overflow-hidden rounded-2xl border border-lab-border bg-lab-surface p-4 space-y-3"
                   >
                     <img
                       src={f.image_url}
@@ -856,25 +870,39 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                       loading="lazy"
                       className="w-full h-auto rounded-xl bg-white border border-lab-border"
                     />
-                    <div className="flex items-center justify-between font-mono text-[11px]">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                       <span className="text-lab-blueBright">
                         {f.task_id} {f.split === "hard" ? "• hard" : ""}
                       </span>
-                      <span className="text-lab-muted">{f.question_type}</span>
+                      <span className="text-lab-muted truncate">{f.question_type}</span>
                     </div>
-                    <p className="text-xs font-medium text-white line-clamp-2">{f.question}</p>
-                    <div className="rounded-lg bg-lab-bg p-2.5 font-mono text-[11px] space-y-1.5 border border-lab-border">
-                      <div className="text-emerald-300">
+                    <p className="text-xs font-medium text-white line-clamp-2 break-words">{f.question}</p>
+                    <div className="rounded-lg bg-lab-bg p-2.5 font-mono text-[11px] space-y-2 border border-lab-border min-w-0 overflow-hidden">
+                      <div className="text-emerald-300 font-semibold break-words">
                         Reference: {f.reference_answer_text}
                       </div>
+                      {f.question_type === "trend_direction" && f.rationale && (
+                        <div className="font-sans text-[11px] text-lab-muted border-t border-lab-border/60 pt-1.5 break-words">
+                          <span className="font-mono text-[10px] text-lab-blueBright uppercase">
+                            How the reference is defined:{" "}
+                          </span>
+                          {f.rationale}
+                        </div>
+                      )}
                       {f.failed_models.map((fm) => (
-                        <div key={`fail-${fm.model}`} className="text-lab-orangeBright">
-                          FAIL ({fm.model}): {fm.model_answer_text}
+                        <div key={`fail-${fm.model}`} className="border-t border-lab-border/60 pt-1.5 min-w-0">
+                          <div className="text-lab-orangeBright font-semibold break-words">
+                            FAIL ({fm.model}): {fm.model_answer_text}
+                          </div>
+                          {fm.brief_reason && <TruncatedReason text={fm.brief_reason} maxChars={160} />}
                         </div>
                       ))}
                       {f.passed_models.map((pm) => (
-                        <div key={`pass-${pm.model}`} className="text-slate-300">
-                          PASS ({pm.model}): {pm.model_answer_text}
+                        <div key={`pass-${pm.model}`} className="border-t border-lab-border/60 pt-1.5 min-w-0">
+                          <div className="text-slate-300 break-words">
+                            PASS ({pm.model}): {pm.model_answer_text}
+                          </div>
+                          {pm.brief_reason && <TruncatedReason text={pm.brief_reason} maxChars={160} />}
                         </div>
                       ))}
                     </div>

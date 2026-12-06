@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ResultsDashboard } from "../components/ResultsDashboard";
+import { LiveLab } from "../components/LiveLab";
 import { TaskExplorer } from "../components/TaskExplorer";
+import { TruncatedReason } from "../components/TruncatedReason";
 import type { MetaResponse, SummaryResponse } from "../types/api";
 
 const MOCK_META: MetaResponse = {
@@ -245,5 +247,110 @@ describe("ResultsDashboard", () => {
     expect(screen.getByText(/Confounded: hard-split tasks stack challenges/i)).toBeInTheDocument();
     expect(screen.getByText(/D \(87\)/)).toBeInTheDocument();
     expect(screen.getByText(/Showing 1 of 1 documented failures/i)).toBeInTheDocument();
+  });
+});
+
+describe("TruncatedReason", () => {
+  it("truncates long plain-text reasoning cleanly and toggles Show more / Show less", () => {
+    const longReason =
+      "Wait, let's re-check every bar height very carefully from left to right. ".repeat(4) +
+      "<script>alert(1)</script>";
+    render(<TruncatedReason text={longReason} maxChars={160} />);
+    const toggle = screen.getByRole("button", { name: /Show more/i });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(document.querySelector("script")).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle).toHaveTextContent("Show less");
+    expect(screen.getByText(/<script>alert\(1\)<\/script>/)).toBeInTheDocument();
+  });
+});
+
+describe("LiveLab", () => {
+  it("ignores late older generate responses so stale images never overwrite newer ones", async () => {
+    let resolveFirst!: (val: unknown) => void;
+    let resolveSecond!: (val: unknown) => void;
+    const p1 = new Promise((res) => {
+      resolveFirst = res;
+    });
+    const p2 = new Promise((res) => {
+      resolveSecond = res;
+    });
+
+    const makeResponse = (taskId: string, chartType: string, hash: string) => ({
+      ok: true,
+      json: async () => ({
+        spec_hash: hash,
+        image_url: `/api/tasks/${taskId}/image?v=${hash}`,
+        task: {
+          task_id: taskId,
+          split: "standard",
+          seed: 202699,
+          spec_hash: hash,
+          chart_type: chartType,
+          question_type: "value_lookup",
+          answer_type: "numeric",
+          difficulty: "easy",
+          visual_challenges: [],
+          question: `Question for ${chartType}`,
+          choices: [],
+          reference_answer: 100,
+          tolerance: 2,
+          rationale: "Read bar height.",
+          alt_text: `${chartType} alt text`,
+          image_filename: `${taskId}.png`,
+          spec: {
+            seed: 202699,
+            spec_hash: hash,
+            chart_type: chartType,
+            theme_id: "revenue",
+            domain: "Finance",
+            title: `${chartType} title`,
+            display_title: `${chartType} title`,
+            x_label: "X",
+            y_label: "Y",
+            secondary_y_label: null,
+            units: "INR Cr",
+            categories: ["A", "B"],
+            series: [],
+            active_challenges: [],
+            render_options: {},
+          },
+          verification: {
+            verification_tier: "pixel-verified",
+            render_fidelity: { passed: true, detail: "ok", metrics: {} },
+            answer_recomputed: { passed: true, detail: "ok", metrics: {} },
+            differential_check: { passed: true, detail: "ok", metrics: {} },
+            uniqueness_and_margin: { passed: true, detail: "ok", metrics: {} },
+            name_color_consistency: { passed: true, detail: "ok", metrics: {} },
+            text_only_control: null,
+            all_deterministic_passed: true,
+            max_pixel_error_ratio: 0.002,
+          },
+        },
+      }),
+    });
+
+    const mockFetch = vi.fn().mockImplementationOnce(() => p1).mockImplementationOnce(() => p2);
+    vi.stubGlobal("fetch", mockFetch);
+
+    render(<LiveLab meta={MOCK_META} />);
+    const submitBtn = screen.getByRole("button", { name: /Generate & Verify/i });
+
+    // Click first (slow scatter) then second (fast stacked_bar)
+    fireEvent.click(submitBtn);
+    fireEvent.click(submitBtn);
+
+    // Resolve second (newer) response first, then resolve stale first response later
+    resolveSecond(makeResponse("ep_new_hash", "stacked_bar", "hashnew"));
+    await waitFor(() => expect(screen.getByText(/Question for stacked_bar/i)).toBeInTheDocument());
+
+    resolveFirst(makeResponse("ep_old_hash", "scatter", "hashold"));
+    await Promise.resolve();
+
+    expect(screen.getByText(/Question for stacked_bar/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Question for scatter/i)).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });

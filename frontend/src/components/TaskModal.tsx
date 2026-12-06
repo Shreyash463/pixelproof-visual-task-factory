@@ -132,8 +132,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         {error && <div className="py-8 text-center text-sm text-lab-orangeBright">{error}</div>}
 
         {task && !loading && (
-          <div className="mt-5 grid gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-7 space-y-4">
+          <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-7 space-y-4 min-w-0">
               <img
                 src={detail.image_url}
                 alt={task.alt_text}
@@ -175,7 +175,15 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   Reference Answer: {String(task.reference_answer)}
                   {task.tolerance !== null ? ` (±${task.tolerance})` : ""}
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">{task.rationale}</p>
+                {task.question_type === "trend_direction" && (
+                  <div className="font-mono text-[10px] uppercase tracking-wide text-lab-blueBright">
+                    How the reference is defined
+                    {task.chart_type === "scatter"
+                      ? " (normalized slope > 0.35 Positive, < -0.35 Negative, else Mixed)"
+                      : ""}
+                  </div>
+                )}
+                <p className="text-xs text-slate-300 leading-relaxed break-words">{task.rationale}</p>
               </div>
 
               <div className="rounded-xl border border-lab-border bg-lab-card p-4 space-y-2">

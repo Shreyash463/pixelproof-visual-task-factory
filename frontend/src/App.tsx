@@ -109,7 +109,7 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-lab-bg text-lab-ink">
+    <div className="min-h-screen overflow-x-hidden bg-lab-bg text-lab-ink">
       <HeaderNav />
       <main id="main-content">
         <HeroSection meta={meta} heroTasks={heroTasks} />

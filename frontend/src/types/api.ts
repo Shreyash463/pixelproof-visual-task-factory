@@ -211,6 +211,7 @@ export interface DisagreementPrediction {
   model?: string;
   parsed_answer: string | number | boolean | null;
   parsed_answer_text?: string;
+  brief_reason?: string;
   is_correct: boolean;
   parse_failed: boolean;
   latency_ms: number;
@@ -227,6 +228,7 @@ export interface DisagreementItem {
   choices?: ChoiceOption[];
   reference_answer: string | number | boolean;
   reference_answer_text?: string;
+  rationale?: string;
   image_url: string;
   predictions: Record<string, DisagreementPrediction> | DisagreementPrediction[];
 }
@@ -344,6 +346,7 @@ export interface FailureItem {
   choices?: ChoiceOption[];
   model_answer: string | number | boolean | null;
   model_answer_text?: string;
+  brief_reason?: string;
   reference_answer: string | number | boolean;
   reference_answer_text?: string;
   parse_failed: boolean;
@@ -355,6 +358,7 @@ export interface ModelVerdictItem {
   model: string;
   model_answer: string | number | boolean | null;
   model_answer_text: string;
+  brief_reason?: string;
   is_correct: boolean;
   parse_failed: boolean;
 }
@@ -392,6 +396,7 @@ export interface GenerateTaskRequest {
 
 export interface GenerateTaskResponse {
   task: Task;
+  spec_hash?: string;
   image_url: string;
 }
 

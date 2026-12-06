@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Clock, Sparkles, Wand2, XCircle } from "lucide-react";
 import { ApiError, apiClient } from "../api/client";
 import type { EvaluateOneResponse, GenerateTaskResponse, MetaResponse } from "../types/api";
@@ -23,6 +23,15 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
   const [evalElapsedMs, setEvalElapsedMs] = useState(0);
   const [evalError, setEvalError] = useState<string | null>(null);
 
+  const genAbortRef = useRef<AbortController | null>(null);
+  const genReqIdRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      genAbortRef.current?.abort();
+    };
+  }, []);
+
   useEffect(() => {
     if (!evalLoading) {
       setEvalElapsedMs(0);
@@ -37,24 +46,39 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
-    setGenLoading(true);
-    setGenError(null);
+    genAbortRef.current?.abort();
+    const controller = new AbortController();
+    genAbortRef.current = controller;
+    const reqId = ++genReqIdRef.current;
+
+    // Immediately clear stale task/image/eval output while synthesizing the new task
+    setGenerated(null);
     setEvalRes(null);
     setEvalError(null);
+    setGenError(null);
+    setGenLoading(true);
 
     const parsedSeed = Number.parseInt(seedInput.trim(), 10);
     try {
-      const res = await apiClient.generateTask({
-        seed: Number.isFinite(parsedSeed) && parsedSeed > 0 ? parsedSeed : undefined,
-        chart_type: chartType || undefined,
-        question_type: questionType || undefined,
-        difficulty: difficulty || undefined,
-      });
+      const res = await apiClient.generateTask(
+        {
+          seed: Number.isFinite(parsedSeed) && parsedSeed > 0 ? parsedSeed : undefined,
+          chart_type: chartType || undefined,
+          question_type: questionType || undefined,
+          difficulty: difficulty || undefined,
+        },
+        controller.signal
+      );
+      if (reqId !== genReqIdRef.current) return;
       setGenerated(res);
     } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      if (reqId !== genReqIdRef.current) return;
       setGenError(err instanceof Error ? err.message : "Failed to generate verified task.");
     } finally {
-      setGenLoading(false);
+      if (reqId === genReqIdRef.current) {
+        setGenLoading(false);
+      }
     }
   };
 
@@ -179,7 +203,7 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
             />
           </div>
 
-          <LabButton type="submit" variant="primary" disabled={genLoading}>
+          <LabButton type="submit" variant="primary" aria-busy={genLoading}>
             <Wand2 className="h-4 w-4" aria-hidden="true" />
             {genLoading ? "Synthesizing…" : "Generate & Verify"}
           </LabButton>
@@ -191,25 +215,43 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
           </div>
         )}
 
-        {task && generated && (
-          <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        {genLoading && (
+          <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start" aria-busy="true">
             <div className="lg:col-span-7 rounded-2xl border border-lab-border bg-lab-card p-4">
+              <div className="aspect-[1000/640] w-full rounded-xl bg-lab-surface animate-pulse flex items-center justify-center font-mono text-xs text-lab-muted">
+                Synthesizing chart pixels &amp; running 5 verification gates…
+              </div>
+            </div>
+            <div className="lg:col-span-5 rounded-2xl border border-lab-border bg-lab-card p-5 h-56 animate-pulse" />
+          </div>
+        )}
+
+        {task && generated && (
+          <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-7 rounded-2xl border border-lab-border bg-lab-card p-4 min-w-0">
               <img
+                key={`${task.task_id}-${generated.spec_hash ?? task.spec_hash}`}
                 src={generated.image_url}
                 alt={task.alt_text}
                 width={1000}
                 height={640}
                 className="w-full h-auto rounded-xl bg-white"
               />
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-[11px] text-lab-muted">
+                <span>
+                  {task.chart_type} • {task.spec.title}
+                </span>
+                <span>hash: {task.spec_hash}</span>
+              </div>
             </div>
 
-            <div className="lg:col-span-5 space-y-4">
+            <div className="lg:col-span-5 space-y-4 min-w-0">
               <div className="rounded-2xl border border-lab-border bg-lab-card p-5 space-y-3">
                 <div className="flex items-center justify-between font-mono text-xs">
                   <span className="text-lab-blueBright">{task.task_id}</span>
                   <span className="text-emerald-300">{task.verification.verification_tier}</span>
                 </div>
-                <p className="text-base font-medium text-white">{task.question}</p>
+                <p className="text-base font-medium text-white break-words">{task.question}</p>
                 {task.choices.length > 0 && (
                   <ul className="space-y-1 font-mono text-xs text-lab-muted">
                     {task.choices.map((c) => (
@@ -219,12 +261,17 @@ export const LiveLab: React.FC<LiveLabProps> = ({ meta }) => {
                     ))}
                   </ul>
                 )}
-                <div className="rounded-xl bg-lab-bg border border-lab-border p-3 text-xs">
+                <div className="rounded-xl bg-lab-bg border border-lab-border p-3 text-xs space-y-1">
                   <div className="font-mono text-emerald-300">
                     Reference: {String(task.reference_answer)}
                     {task.tolerance !== null ? ` (±${task.tolerance})` : ""}
                   </div>
-                  <p className="mt-1 text-lab-muted">{task.rationale}</p>
+                  {task.question_type === "trend_direction" && (
+                    <div className="font-mono text-[10px] uppercase tracking-wide text-lab-blueBright">
+                      How the reference is defined
+                    </div>
+                  )}
+                  <p className="text-lab-muted break-words">{task.rationale}</p>
                 </div>
               </div>
 

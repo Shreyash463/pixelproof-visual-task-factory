@@ -89,10 +89,11 @@ export const apiClient = {
     return fetchJson<FailuresResponse>(`/api/results/failures?${qs.toString()}`);
   },
 
-  generateTask: (payload: GenerateTaskRequest) =>
+  generateTask: (payload: GenerateTaskRequest, signal?: AbortSignal) =>
     fetchJson<GenerateTaskResponse>("/api/generate", {
       method: "POST",
       body: JSON.stringify(payload),
+      signal,
     }),
 
   evaluateOne: (taskId: string, model?: string) =>
