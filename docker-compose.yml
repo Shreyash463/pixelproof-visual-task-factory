@@ -1,0 +1,23 @@
+services:
+  pixelproof:
+    build: .
+    image: pixelproof:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - LIVE_EVAL_DAILY_CAP=20
+    restart: unless-stopped
+
+  repro:
+    build: .
+    image: pixelproof:latest
+    command:
+      - sh
+      - -c
+      - >
+        python -m pixelproof generate &&
+        python -m pixelproof generate --hard-only &&
+        python -m pixelproof validate &&
+        python -m pixelproof evaluate --mock --max-tasks 12 &&
+        python -m pixelproof report
+    profiles: ["repro"]

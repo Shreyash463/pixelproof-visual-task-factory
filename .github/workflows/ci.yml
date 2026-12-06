@@ -50,3 +50,26 @@ jobs:
           npm run typecheck
           npm test
           npm run build
+
+  docker-repro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image (no secrets)
+        run: docker build -t pixelproof .
+
+      - name: Assert deterministic regeneration and offline MockAdapter inside Docker
+        run: |
+          docker run --rm --env GEMINI_API_KEY="" pixelproof sh -c '
+            set -e
+            python -c "import json; print(\"\n\".join(json.loads(l)[\"task_id\"]+\":\"+json.loads(l)[\"spec_hash\"] for l in open(\"data/tasks/tasks.jsonl\")))" > /tmp/committed.hashes
+            rm -f data/tasks/tasks.jsonl data/images/pp_*.png
+            python -m pixelproof generate
+            python -m pixelproof generate --hard-only
+            python -m pixelproof validate
+            python -c "import json; print(\"\n\".join(json.loads(l)[\"task_id\"]+\":\"+json.loads(l)[\"spec_hash\"] for l in open(\"data/tasks/tasks.jsonl\")))" > /tmp/regen.hashes
+            diff -u /tmp/committed.hashes /tmp/regen.hashes
+            python -m pixelproof evaluate --mock --max-tasks 12
+            python -m pixelproof report
+          '
