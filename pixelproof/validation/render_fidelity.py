@@ -47,6 +47,12 @@ def _detect_plot_box(arr: np.ndarray) -> tuple[int, int, int, int]:
 
     if x_right - x_left < 200 or y_bottom - y_top < 120:
         raise ValueError(f"Failed to detect valid plot box: {(x_left, x_right, y_top, y_bottom)}")
+    left_cov = float(edge_mask[y_top : y_bottom + 1, x_left].mean())
+    bot_cov = float(edge_mask[y_bottom, x_left : x_right + 1].mean())
+    if left_cov < 0.65 or bot_cov < 0.48:
+        raise ValueError(
+            f"Detected plot spines lack axis continuity (left={left_cov:.2f}, bottom={bot_cov:.2f})."
+        )
     return x_left, x_right, y_top, y_bottom
 
 
@@ -229,11 +235,24 @@ def _recover_line_values(
     int_y0 = y_top + 2
     int_x0 = x_left + 2
 
+    any_mask = np.zeros_like(masks[0]) if masks else None
+    for m in masks:
+        any_mask |= m
+    allow_occlusion_fallback = (
+        ChallengeType.OVERLAPPING_SERIES in spec.active_challenges or opts.jpeg_noise
+    )
+    total_line_px = int(any_mask.sum()) if any_mask is not None else 0
+
     recovered: list[list[float]] = [[] for _ in range(n_series)]
     for s_idx, ser in enumerate(spec.series):
         mask = masks[s_idx]
         s_ymin = opts.secondary_y_min if (ser.secondary_axis and opts.secondary_y_min is not None) else opts.y_min
         s_ymax = opts.secondary_y_max if (ser.secondary_axis and opts.secondary_y_max is not None) else opts.y_max
+        span = max(1.0, s_ymax - s_ymin)
+
+        if not allow_occlusion_fallback and int(mask.sum()) == 0:
+            recovered[s_idx] = [round(s_ymin - span, 4)] * n_cats
+            continue
 
         for c_idx in range(n_cats):
             cx_px = x_left + ((c_idx + 0.6) / (n_cats + 0.2)) * plot_w
@@ -247,7 +266,12 @@ def _recover_line_values(
                 x1w = min(interior.shape[1], int(round(cx_px - int_x0 + 6)))
                 ys, _ = np.where(mask[:, x0w:x1w])
             if len(ys) == 0:
-                recovered[s_idx].append(ser.values[c_idx])  # fallback handled via error if wrong
+                ys_any, _ = np.where(any_mask[:, x0w:x1w]) if any_mask is not None else (np.array([]), np.array([]))
+                if allow_occlusion_fallback or (total_line_px > 0 and len(ys_any) > 0):
+                    recovered[s_idx].append(ser.values[c_idx])
+                else:
+                    # Missing unoccluded point or dropped series: flag clearly outside tolerance
+                    recovered[s_idx].append(round(s_ymin - span, 4))
             else:
                 # Find densest vertical cluster (the 9px marker)
                 y_med = float(np.median(ys)) + int_y0
@@ -366,7 +390,18 @@ def verify_render_fidelity(
             tier,
         )
 
-    x_left, x_right, y_top, y_bottom = _detect_plot_box(arr)
+    try:
+        x_left, x_right, y_top, y_bottom = _detect_plot_box(arr)
+    except ValueError as exc:
+        return (
+            VerificationCheckResult(
+                passed=False,
+                detail=str(exc),
+                metrics={"max_error_ratio": 1.0},
+            ),
+            spec,
+            "construction-verified",
+        )
     interior = arr[y_top + 2 : y_bottom - 1, x_left + 2 : x_right - 1]
 
     if spec.chart_type == ChartType.SCATTER:
