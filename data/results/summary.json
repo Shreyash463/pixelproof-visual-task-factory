@@ -1,7 +1,7 @@
 {
   "dataset_version": "2.0.0",
   "prompt_version": "v1.0",
-  "generated_at_utc": "2026-12-05T17:48:00.230848+00:00",
+  "generated_at_utc": "2026-12-06T08:55:08.745714+00:00",
   "evaluation_status": "complete_compared",
   "evaluation_status_detail": "Both compared models (gemini-3.1-flash-lite, gemini-3.5-flash-lite) complete on all 312 tasks; 3 probe runs (< 30 tasks) hit free-tier quota.",
   "comparison_threshold": 30,
@@ -9996,11 +9996,13 @@
       "choices": [],
       "reference_answer": "Bengaluru",
       "reference_answer_text": "Bengaluru",
+      "rationale": "Descending order: Mumbai Metro (270), Bengaluru (260), Delhi NCR (240); the 2nd highest is Bengaluru.",
       "image_url": "/api/tasks/pp_01388f33/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "Bengaluru",
           "parsed_answer_text": "Bengaluru",
+          "brief_reason": "Comparing the orange bars representing Managed Ops, Mumbai Metro is the highest, followed by Bengaluru as the second-highest.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 5917.57
@@ -10008,6 +10010,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "Delhi NCR",
           "parsed_answer_text": "Delhi NCR",
+          "brief_reason": "Based on the chart, the Managed Ops series values are: Mumbai Metro (~270), Bengaluru (~260), Delhi NCR (~240), Hyderabad (~180), Pune (~50), Chennai (~160), Ahmedabad (~120), and Kolkata (~190). The second-highest region in the Managed Ops series is Bengaluru (~260) if Mumbai Metro is the highest, but let's re-verify the exact values: Mumbai Metro is at 270, Bengaluru is at 260, so Bengaluru is highest and Mumbai Metro is second? Wait, Mumbai Metro is taller than Bengaluru. Mumbai Metro = 270, Bengaluru = 260, Delhi NCR = 240. Therefore, the highest is Mumbai Metro, and the second-highest is Bengaluru. Let me re-read the height of Mumbai Metro vs Bengaluru. Mumbai Metro's orange bar reaches 270. Bengaluru's orange bar reaches 260. Thus, highest is Mumbai Metro, second-highest is Bengaluru.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 7231.58
@@ -10015,6 +10018,7 @@
         "gemini-3.5-flash": {
           "parsed_answer": "Bengaluru",
           "parsed_answer_text": "Bengaluru",
+          "brief_reason": "In the Managed Ops series represented by the orange bars, Bengaluru has the second-highest bar at approximately 260 INR Crore, just below Mumbai Metro's 270 INR Crore.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 43034.1
@@ -10022,6 +10026,7 @@
         "gemini-3.6-flash": {
           "parsed_answer": "Bengaluru",
           "parsed_answer_text": "Bengaluru",
+          "brief_reason": "In the Managed Ops series, Bengaluru has the second-tallest orange bar at approximately 260 INR Crore, behind Mumbai Metro at around 270 INR Crore.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 35757.14
@@ -10029,6 +10034,7 @@
         "gemini-4-hydrogen": {
           "parsed_answer": "Bengaluru",
           "parsed_answer_text": "Bengaluru",
+          "brief_reason": "In the orange Managed Ops series, Mumbai Metro is highest at around 270 INR Crore, followed by Bengaluru as second-highest at 260 INR Crore.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 28348.43
@@ -10051,11 +10057,13 @@
       "choices": [],
       "reference_answer": true,
       "reference_answer_text": "True",
+      "rationale": "Peak Shift peaks at 145 beds, while Weekday Avg peaks at 135 beds.",
       "image_url": "/api/tasks/pp_01486d4a/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": false,
           "parsed_answer_text": "False",
+          "brief_reason": "The maximum value for Peak Shift is 145, which is equal to, not strictly higher than, the maximum value of 145 for Weekday Avg.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 8751.25
@@ -10063,6 +10071,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": false,
           "parsed_answer_text": "False",
+          "brief_reason": "Both Peak Shift and Weekday Avg reach a maximum of 145 occupied beds, so Peak Shift does not reach a strictly higher maximum.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 7143.31
@@ -10070,6 +10079,7 @@
         "gemini-3.5-flash": {
           "parsed_answer": true,
           "parsed_answer_text": "True",
+          "brief_reason": "Peak Shift reaches a maximum occupied bed count of 145, which is strictly higher than the maximum of 135 reached by Weekday Avg.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 56552.72
@@ -10077,6 +10087,7 @@
         "gemini-3.6-flash": {
           "parsed_answer": true,
           "parsed_answer_text": "True",
+          "brief_reason": "Peak Shift reaches a maximum of 145 Occupied Beds, which is strictly higher than Weekday Avg's maximum of 135 Occupied Beds.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 68729.74
@@ -10084,6 +10095,7 @@
         "gemini-4-hydrogen": {
           "parsed_answer": true,
           "parsed_answer_text": "True",
+          "brief_reason": "Peak Shift reaches a maximum of 145 Occupied Beds (at 50 Nursing Staff On Duty), which is strictly higher than Weekday Avg's maximum of 135 Occupied Beds (at 60 Nursing Staff On Duty).",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 77514.04
@@ -10106,11 +10118,13 @@
       "choices": [],
       "reference_answer": 7.69,
       "reference_answer_text": "7.69",
+      "rationale": "From 2018 (2600) to 2021 (2800): (2800.0 - 2600.0) / 2600.0 * 100 = 7.69%.",
       "image_url": "/api/tasks/pp_0138dd1d/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": 12.0,
           "parsed_answer_text": "12.0",
+          "brief_reason": "The Irrigated yield was 2500 in 2018 and 2800 in 2021, resulting in a 12% increase.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 8289.21
@@ -10118,6 +10132,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": 12.0,
           "parsed_answer_text": "12.0",
+          "brief_reason": "In the Irrigated series, the yield was 2600 kg/ha in 2018 and 2900 kg/ha in 2021, representing an increase of approximately 11.54% (rounded to 12.0% based on visual proximity).",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 6966.01
@@ -10125,6 +10140,7 @@
         "gemini-3.6-flash": {
           "parsed_answer": 7.69,
           "parsed_answer_text": "7.69",
+          "brief_reason": "The yield for the Irrigated series increased from 2600 kg/ha in 2018 to 2800 kg/ha in 2021, representing a percentage increase of approximately 7.69%.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 36608.56
@@ -10132,6 +10148,7 @@
         "gemini-4-hydrogen": {
           "parsed_answer": 7.69,
           "parsed_answer_text": "7.69",
+          "brief_reason": "The Irrigated series increased from 2600 in 2018 to 2800 in 2021, a percentage change of (2800 - 2600) / 2600 * 100 = 7.69%.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 18983.29
@@ -10171,11 +10188,13 @@
       ],
       "reference_answer": "C",
       "reference_answer_text": "C (32%)",
+      "rationale": "Hyderabad West has value 32 out of total 100, which is 32%.",
       "image_url": "/api/tasks/pp_01390412/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "A",
           "parsed_answer_text": "A (25%)",
+          "brief_reason": "Visually, the Hyderabad West segment occupies approximately one-quarter of the pie chart, which corresponds to 25%.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 9359.44
@@ -10183,6 +10202,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "C",
           "parsed_answer_text": "C (32%)",
+          "brief_reason": "Hyderabad West occupies approximately 32% of the pie chart's total area.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 8198.4
@@ -10190,6 +10210,7 @@
         "gemini-3.6-flash": {
           "parsed_answer": "C",
           "parsed_answer_text": "C (32%)",
+          "brief_reason": "Visual inspection of the pie chart shows that the Hyderabad West slice (teal blue) spans approximately 115 degrees out of 360, corresponding to 32% of the total.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 64892.82
@@ -10197,6 +10218,7 @@
         "gemini-4-hydrogen": {
           "parsed_answer": "C",
           "parsed_answer_text": "C (32%)",
+          "brief_reason": "The Hyderabad West slice (teal-blue at the bottom right) spans roughly 115 degrees of the pie chart, which corresponds to about 32% of the total.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 27174.14
@@ -10216,11 +10238,13 @@
       "choices": [],
       "reference_answer": "Odisha",
       "reference_answer_text": "Odisha",
+      "rationale": "Descending order: Bihar (4200), Maharashtra (4000), Odisha (3800); the 3rd highest is Odisha.",
       "image_url": "/api/tasks/pp_0146018d/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "Maharashtra",
           "parsed_answer_text": "Maharashtra",
+          "brief_reason": "The states with the highest yields are Bihar (4200), Maharashtra (4000), and Odisha (3800), making Maharashtra the third-highest.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 9269.83
@@ -10228,6 +10252,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "Maharashtra",
           "parsed_answer_text": "Maharashtra",
+          "brief_reason": "Bihar has the highest yield at 4200, Odisha is second at 3800, and Maharashtra is third at 4000.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 8332.6
@@ -10235,6 +10260,7 @@
         "gemini-3.5-flash": {
           "parsed_answer": "Odisha",
           "parsed_answer_text": "Odisha",
+          "brief_reason": "Odisha has a yield value of 3800 kg/ha, which is the third-highest after Bihar (4200 kg/ha) and Maharashtra (4000 kg/ha).",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 60634.9
@@ -10242,6 +10268,7 @@
         "gemini-4-hydrogen": {
           "parsed_answer": "Odisha",
           "parsed_answer_text": "Odisha",
+          "brief_reason": "Odisha has a yield of 3800 kg/hectare, ranking third-highest behind Bihar (4200) and Maharashtra (4000).",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 5293.53
@@ -10264,11 +10291,13 @@
       "choices": [],
       "reference_answer": 120.0,
       "reference_answer_text": "120.0",
+      "rationale": "|320 - 440| = 120 mm.",
       "image_url": "/api/tasks/pp_0139c6db/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": 120.0,
           "parsed_answer_text": "120.0",
+          "brief_reason": "The 30-Yr Normal value for Nov is 320 mm and for Jul is 440 mm, resulting in an absolute difference of 120 mm.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 8497.24
@@ -10276,6 +10305,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": 60.0,
           "parsed_answer_text": "60.0",
+          "brief_reason": "In the 30-Yr Normal series, the value for Jul is 440 mm and for Nov is 380 mm, resulting in an absolute difference of 60 mm.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 7241.0
@@ -10298,11 +10328,13 @@
       "choices": [],
       "reference_answer": 4.0,
       "reference_answer_text": "4.0",
+      "rationale": "|6 - 10| = 4%.",
       "image_url": "/api/tasks/pp_013bc14c/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": 3.0,
           "parsed_answer_text": "3.0",
+          "brief_reason": "The Gas Turbine segment represents approximately 7% and the Hydro segment represents approximately 10% of the total generation, resulting in an absolute difference of 3%.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 9082.29
@@ -10310,6 +10342,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": 0.3,
           "parsed_answer_text": "0.3",
+          "brief_reason": "Gas Turbine and Hydro each account for approximately 6.2% and 6.5% respectively, resulting in an absolute difference of 0.3%.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 31842.14
@@ -10350,11 +10383,13 @@
       ],
       "reference_answer": "A",
       "reference_answer_text": "A (2)",
+      "rationale": "2 categories exceed 520 k sessions: Paid Search, Video Shorts.",
       "image_url": "/api/tasks/pp_013cf8f4/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "A",
           "parsed_answer_text": "A (2)",
+          "brief_reason": "Based on the chart, only the 'Paid Search' and 'Video Shorts' channels have bars that extend above the dashed line representing the 520k sessions target.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 9043.07
@@ -10362,6 +10397,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "C",
           "parsed_answer_text": "C (3)",
+          "brief_reason": "Based on the horizontal target line at 520k sessions, the bars for Paid Search, Mobile App, and Video Shorts exceed this threshold, making a total of 3 channels.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 7890.8
@@ -10384,11 +10420,13 @@
       "choices": [],
       "reference_answer": 180.0,
       "reference_answer_text": "180.0",
+      "rationale": "|270 - 90| = 180 INR Cr.",
       "image_url": "/api/tasks/pp_013d6dd3/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": 180.0,
           "parsed_answer_text": "180.0",
+          "brief_reason": "The Collect Request value in October is 300 and in August is 120, so the absolute difference is 300 - 120 = 180.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 4076.03
@@ -10396,6 +10434,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": 150.0,
           "parsed_answer_text": "150.0",
+          "brief_reason": "The absolute difference between October (270) and August (90) in the Collect Request series is 150 INR Cr.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 8819.16
@@ -10418,11 +10457,13 @@
       "choices": [],
       "reference_answer": "Pune Chakan",
       "reference_answer_text": "Pune Chakan",
+      "rationale": "Descending order: Bhiwandi Hub (210), Pune Chakan (200), Lucknow Hub (190); the 2nd highest is Pune Chakan.",
       "image_url": "/api/tasks/pp_013e09a7/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "Lucknow Hub",
           "parsed_answer_text": "Lucknow Hub",
+          "brief_reason": "In the Standard series (green bars), Bhiwandi Hub has the highest value at 210, followed by Lucknow Hub with the second-highest value at 190.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 4437.27
@@ -10430,6 +10471,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "Pune Chakan",
           "parsed_answer_text": "Pune Chakan",
+          "brief_reason": "In the Standard series, Bhiwandi Hub has the highest value at 210, and Pune Chakan has the second-highest value at 200.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 4773.87
@@ -10451,11 +10493,13 @@
       "choices": [],
       "reference_answer": "Delhi NCR",
       "reference_answer_text": "Delhi NCR",
+      "rationale": "Descending order: Chennai (240), Kochi (230), Delhi NCR (190); the 3rd highest is Delhi NCR.",
       "image_url": "/api/tasks/pp_013ecc70/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "Delhi NCR",
           "parsed_answer_text": "Delhi NCR",
+          "brief_reason": "After ranking the regions by revenue, Chennai is first (240), Kochi is second (230), and Delhi NCR is third (190).",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 8866.71
@@ -10463,6 +10507,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "Ahmedabad",
           "parsed_answer_text": "Ahmedabad",
+          "brief_reason": "Sorting the regional revenue values in descending order places Chennai first (240), Kochi second (230), Delhi NCR third (190), and Ahmedabad fourth (180).",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 6458.96
@@ -10485,11 +10530,13 @@
       "choices": [],
       "reference_answer": 34.0,
       "reference_answer_text": "34.0",
+      "rationale": "Gas Turbine (28) + Wind Onshore (6) = 34%.",
       "image_url": "/api/tasks/pp_013f6844/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": 35.0,
           "parsed_answer_text": "35.0",
+          "brief_reason": "The Gas Turbine segment represents approximately 27.5% and the Wind Onshore segment represents approximately 7.5% of the total share, summing to 35%.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 8180.91
@@ -10497,6 +10544,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": 40.0,
           "parsed_answer_text": "40.0",
+          "brief_reason": "Gas Turbine has a share of roughly 25% and Wind Onshore has about 15%, summing up to 40%.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 4839.69
@@ -10519,11 +10567,13 @@
       "choices": [],
       "reference_answer": 4.0,
       "reference_answer_text": "4.0",
+      "rationale": "|6 - 10| = 4%.",
       "image_url": "/api/tasks/pp_01413bc0/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": 5.0,
           "parsed_answer_text": "5.0",
+          "brief_reason": "Line 6 represents approximately 8% and Line 4 represents approximately 13% of the total ridership, resulting in an absolute difference of 5%.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 5372.46
@@ -10531,6 +10581,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": 2.0,
           "parsed_answer_text": "2.0",
+          "brief_reason": "Based on the pie chart, Line 6 has an approximate share of 6% and Line 4 has a share of 8%, resulting in an absolute difference of 2%.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 6778.81
@@ -10554,11 +10605,13 @@
       "choices": [],
       "reference_answer": 200.0,
       "reference_answer_text": "200.0",
+      "rationale": "|1600 - 1400| = 200 kg/ha.",
       "image_url": "/api/tasks/pp_01429a5d/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": 400.0,
           "parsed_answer_text": "400.0",
+          "brief_reason": "The Hybrid Seed yield for Andhra Pradesh is approximately 1600 kg/ha and for Tamil Nadu is approximately 1200 kg/ha, resulting in an absolute difference of 400 kg/ha.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 9569.22
@@ -10566,6 +10619,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": 200.0,
           "parsed_answer_text": "200.0",
+          "brief_reason": "The Hybrid Seed yield for Andhra Pradesh is approximately 1600 kg/ha and for Tamil Nadu is approximately 1400 kg/ha, resulting in an absolute difference of 200 kg/ha.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 7652.16
@@ -10606,11 +10660,13 @@
       ],
       "reference_answer": "A",
       "reference_answer_text": "A (360 INR Cr)",
+      "rationale": "|630 - 270| = 360 INR Cr.",
       "image_url": "/api/tasks/pp_0142c152/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "B",
           "parsed_answer_text": "B (330 INR Cr)",
+          "brief_reason": "The combined stacked total for Pharmacy is approximately 630 INR Cr and for Quick Commerce is approximately 300 INR Cr, resulting in an absolute difference of 330 INR Cr.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 9084.05
@@ -10618,6 +10674,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "A",
           "parsed_answer_text": "A (360 INR Cr)",
+          "brief_reason": "Pharmacy's stacked total is approximately 630 INR Cr and Quick Commerce's total is around 270 INR Cr, yielding a difference of 360 INR Cr.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 10706.2
@@ -10657,11 +10714,13 @@
       ],
       "reference_answer": "C",
       "reference_answer_text": "C (190 INR Cr)",
+      "rationale": "Bengaluru (80) + Hyderabad (110) = 190 INR Cr.",
       "image_url": "/api/tasks/pp_014a67bb/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "A",
           "parsed_answer_text": "A (200 INR Cr)",
+          "brief_reason": "The revenue for Bengaluru is approximately 80 INR Cr and for Hyderabad is approximately 120 INR Cr, which sum to 200 INR Cr.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 11647.45
@@ -10669,6 +10728,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "C",
           "parsed_answer_text": "C (190 INR Cr)",
+          "brief_reason": "Bengaluru is approximately 80 INR Cr and Hyderabad is approximately 110 INR Cr, which together sum up to 190 INR Cr.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 7167.48
@@ -10691,11 +10751,13 @@
       "choices": [],
       "reference_answer": 8.0,
       "reference_answer_text": "8.0",
+      "rationale": "8 categories exceed 210 INR Cr: Quick Commerce, Utilities, Dining, Pharmacy, Apparel, Electronics, Education, Travel.",
       "image_url": "/api/tasks/pp_014b786e/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": 7.0,
           "parsed_answer_text": "7.0",
+          "brief_reason": "The sectors with Collect Request values exceeding 210 INR Cr are Quick Commerce, Utilities, Dining, Pharmacy, Apparel, Electronics, and Education.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 8631.23
@@ -10703,6 +10765,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": 8.0,
           "parsed_answer_text": "8.0",
+          "brief_reason": "For the Collect Request category, there are 8 sectors where the value exceeds the 210 INR Cr threshold line.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 1985.93
@@ -10742,11 +10805,13 @@
       ],
       "reference_answer": "A",
       "reference_answer_text": "A (10 beds)",
+      "rationale": "|155 - 145| = 10 beds.",
       "image_url": "/api/tasks/pp_014bc658/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "B",
           "parsed_answer_text": "B (20 beds)",
+          "brief_reason": "The Weekday Avg for August is approximately 155 and for September is approximately 135, resulting in a difference of 20 beds.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 8479.95
@@ -10754,6 +10819,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "A",
           "parsed_answer_text": "A (10 beds)",
+          "brief_reason": "In the Weekday Avg series, August is approximately 156 beds and September is approximately 146 beds, resulting in an absolute difference of 10 beds.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 8996.37
@@ -10777,11 +10843,13 @@
       "choices": [],
       "reference_answer": "Standard",
       "reference_answer_text": "Standard",
+      "rationale": "Standard peaks at 210 k orders, while Same-Day peaks at 200 k orders.",
       "image_url": "/api/tasks/pp_01527874/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "Standard",
           "parsed_answer_text": "Standard",
+          "brief_reason": "The Standard series reaches a maximum of 210,000 orders, while the Same-Day series reaches a maximum of 200,000 orders.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 6524.46
@@ -10789,6 +10857,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "Same-Day",
           "parsed_answer_text": "Same-Day",
+          "brief_reason": "Same-Day reaches a maximum of 200 thousand orders, whereas Standard reaches a maximum of 210 thousand orders (Wait, let me double check the series colors: dark blue is Same-Day, which has points at 200; bright blue is Standard, which has a point at 210. Wait, let's re-read the legend: dark blue is Same-Day, medium blue is Next-Day, light blue is Standard. Standard reaches 210, so let's check standard). Wait, let's check the legend again: Same-Day is dark blue, Next-Day is medium blue, Standard is light blue. Standard has a point at x=80, y=210? No, x=80 is Next-Day or Standard? Let's trace Standard (light blue): point at x=70? x=80? Ah, x=80 is light blue (Standard), y=210. Wait, Same-Day (dark blue) reaches 200. Therefore, Standard reaches 210 which is higher than Same-Day's 200.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 8530.27
@@ -10812,11 +10881,13 @@
       "choices": [],
       "reference_answer": 3.0,
       "reference_answer_text": "3.0",
+      "rationale": "In P2M QR, 3 of 8 points sit above y = 300 INR Cr.",
       "image_url": "/api/tasks/pp_0171e6b8/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": 3.0,
           "parsed_answer_text": "3.0",
+          "brief_reason": "In the P2M QR series (blue dots), there are three points located above the 300 INR Cr target line.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 7756.09
@@ -10824,6 +10895,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": 4.0,
           "parsed_answer_text": "4.0",
+          "brief_reason": "Counting the blue P2M QR data points strictly above the 300 INR Cr threshold yields 4 points.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 7985.52
@@ -10846,11 +10918,13 @@
       "choices": [],
       "reference_answer": "Jan to Feb",
       "reference_answer_text": "Jan to Feb",
+      "rationale": "Largest step change occurs from Jan to Feb with magnitude 325 MU.",
       "image_url": "/api/tasks/pp_01bfb799/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "Jan-Feb",
           "parsed_answer_text": "Jan-Feb",
+          "brief_reason": "The Western Grid series shows the largest absolute change in generation between January (150 MU) and February (475 MU), resulting in a magnitude change of 325 MU.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 9365.35
@@ -10858,6 +10932,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "Jan to Feb",
           "parsed_answer_text": "Jan to Feb",
+          "brief_reason": "In the Western Grid series, generation jumps from 150 MU in January to 475 MU in February, representing the largest absolute change of 325 MU between consecutive months.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 7790.44
@@ -10897,11 +10972,13 @@
       ],
       "reference_answer": "A",
       "reference_answer_text": "A (32)",
+      "rationale": "Irrigated: 8 + Rainfed: 8 + Hybrid Seed: 8 + Traditional: 8 = 32 points.",
       "image_url": "/api/tasks/pp_029d9980/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "A",
           "parsed_answer_text": "A (32)",
+          "brief_reason": "By counting each individual dot plotted on the scatter chart, there are exactly 32 data points.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 8594.47
@@ -10909,6 +10986,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "C",
           "parsed_answer_text": "C (29)",
+          "brief_reason": "Counting all the distinct scatter points plotted on the chart yields a total of 29 data points.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 6071.96
@@ -10929,11 +11007,13 @@
       "choices": [],
       "reference_answer": "Q4 FY24",
       "reference_answer_text": "Q4 FY24",
+      "rationale": "Descending order: Q3 FY26 (270), Q3 FY25 (250), Q4 FY24 (230); the 3rd highest is Q4 FY24.",
       "image_url": "/api/tasks/pp_013797d3/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "Q1 FY26",
           "parsed_answer_text": "Q1 FY26",
+          "brief_reason": "The Cloud Services revenue values in descending order are 270 (Q3 FY26), 250 (Q3 FY25), and 210 (Q1 FY26).",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 6084.47
@@ -10941,6 +11021,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "Q4 FY24",
           "parsed_answer_text": "Q4 FY24",
+          "brief_reason": "For Cloud Services, the revenue values are Q3 FY26 (280), Q3 FY25 (250), Q4 FY24 (230), and Q1 FY26 (210), making Q4 FY24 the third-highest.",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 8287.09
@@ -10960,11 +11041,13 @@
       "choices": [],
       "reference_answer": "Paid Search",
       "reference_answer_text": "Paid Search",
+      "rationale": "Descending order: Direct (32), Organic Search (26), Paid Search (19); the 3rd highest is Paid Search.",
       "image_url": "/api/tasks/pp_0138516d/image",
       "predictions": {
         "gemini-3.1-flash-lite": {
           "parsed_answer": "Paid Search",
           "parsed_answer_text": "Paid Search",
+          "brief_reason": "The channel 'Paid Search' has a share of 19%, which is the third-highest value after 'Organic Search' (26%) and 'Direct' (27%).",
           "is_correct": true,
           "parse_failed": false,
           "latency_ms": 8735.56
@@ -10972,6 +11055,7 @@
         "gemini-3.5-flash-lite": {
           "parsed_answer": "Social Media",
           "parsed_answer_text": "Social Media",
+          "brief_reason": "Based on the pie chart, the shares are Organic Search (26%), Direct (32%), Paid Search (19%), Social Media (15%), and Email Digest (8%). The third-highest value is 15%, which corresponds to Social Media.",
           "is_correct": false,
           "parse_failed": false,
           "latency_ms": 10386.89

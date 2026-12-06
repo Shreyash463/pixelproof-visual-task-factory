@@ -1,6 +1,6 @@
 # PixelProof Evaluation Results
 
-> Generated automatically from `data/results/summary.json` at `2026-12-05T17:48:00.230848+00:00`.
+> Generated automatically from `data/results/summary.json` at `2026-12-06T08:55:08.745714+00:00`.
 > Status: **Both compared models (gemini-3.1-flash-lite, gemini-3.5-flash-lite) complete on all 312 tasks; 3 probe runs (< 30 tasks) hit free-tier quota.** | Prompt version: `v1.0`
 
 ## 1. Dataset & Independent Verification Summary

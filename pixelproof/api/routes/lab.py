@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import random
 
 from fastapi import APIRouter, HTTPException, Request
@@ -25,6 +26,7 @@ router = APIRouter(prefix="/api", tags=["lab"])
 
 class GenerateTaskResponse(BaseModel):
     task: Task
+    spec_hash: str
     image_url: str
 
 
@@ -43,11 +45,26 @@ def generate_live_task(request: Request, body: GenerateTaskRequest) -> GenerateT
     for attempt in range(MAX_REGEN_ATTEMPTS):
         derived = (seed + attempt * 1000003) & 0x7FFFFFFF
         task, png_bytes = build_and_verify_single_task(
-            derived, chart_type, question_type, difficulty, anti_leak_v2=True
+            derived,
+            chart_type,
+            question_type,
+            difficulty,
+            anti_leak_v2=True,
+            include_rule_hint=True,
         )
         if task.verification.all_deterministic_passed:
-            state.put_ephemeral(task, png_bytes)
-            return GenerateTaskResponse(task=task, image_url=f"/api/tasks/{task.task_id}/image")
+            # Derive ephemeral ID from ALL generation parameters + spec_hash to prevent stale browser caching
+            param_key = f"{seed}|{chart_type.value}|{question_type.value}|{difficulty.value}|{task.spec_hash}"
+            ephemeral_id = f"ep_{hashlib.sha256(param_key.encode('utf-8')).hexdigest()[:12]}"
+            ephemeral_task = task.model_copy(
+                update={"task_id": ephemeral_id, "image_filename": f"{ephemeral_id}.png"}
+            )
+            state.put_ephemeral(ephemeral_task, png_bytes)
+            return GenerateTaskResponse(
+                task=ephemeral_task,
+                spec_hash=ephemeral_task.spec_hash,
+                image_url=f"/api/tasks/{ephemeral_id}/image?v={ephemeral_task.spec_hash}",
+            )
 
     raise HTTPException(
         status_code=500,

@@ -74,6 +74,7 @@ def build_and_verify_single_task(
     split: str = "standard",
     hard_mode: bool = False,
     anti_leak_v2: bool = False,
+    include_rule_hint: bool = False,
 ) -> tuple[Task, bytes]:
     """Generate a ChartSpec, render PNG, and run all 5 deterministic verification checks."""
     spec = generate_chart_spec(
@@ -126,7 +127,9 @@ def build_and_verify_single_task(
 
     task_id = f"pp_{spec.seed:08x}"
     actual_diff = compute_difficulty(question_type, spec.active_challenges)
-    question_text = format_question_text(spec, question_type, primary_ans)
+    question_text = format_question_text(
+        spec, question_type, primary_ans, include_rule_hint=include_rule_hint
+    )
     alt_text = build_alt_text(spec)
 
     task = Task(

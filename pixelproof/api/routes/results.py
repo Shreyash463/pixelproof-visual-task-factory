@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
-from pixelproof.evaluation.stats import format_answer_with_choice
+from pixelproof.evaluation.stats import extract_answer_and_reason, format_answer_with_choice
 from pixelproof.models import ChoiceOption
 
 router = APIRouter(prefix="/api/results", tags=["results"])
@@ -23,6 +23,7 @@ class FailureItem(BaseModel):
     choices: list[ChoiceOption] = Field(default_factory=list)
     model_answer: str | float | bool | None
     model_answer_text: str = "parse_failed"
+    brief_reason: str = ""
     reference_answer: str | float | bool
     reference_answer_text: str = ""
     parse_failed: bool
@@ -34,6 +35,7 @@ class ModelVerdictItem(BaseModel):
     model: str
     model_answer: str | float | bool | None
     model_answer_text: str
+    brief_reason: str = ""
     is_correct: bool
     parse_failed: bool
 
@@ -104,11 +106,14 @@ def get_failures(
         passed_models: list[ModelVerdictItem] = []
 
         for pred in preds:
-            ans_text = format_answer_with_choice(pred.parsed_answer, task.choices)
+            ans_text, brief_reason = extract_answer_and_reason(
+                pred.parsed_answer, pred.raw_text, task.choices
+            )
             verdict = ModelVerdictItem(
                 model=pred.model,
                 model_answer=pred.parsed_answer,
                 model_answer_text=ans_text,
+                brief_reason=brief_reason,
                 is_correct=pred.is_correct,
                 parse_failed=pred.parse_failed,
             )
@@ -133,6 +138,7 @@ def get_failures(
                     choices=task.choices,
                     model_answer=pred.parsed_answer,
                     model_answer_text=ans_text,
+                    brief_reason=brief_reason,
                     reference_answer=task.reference_answer,
                     reference_answer_text=ref_text,
                     parse_failed=pred.parse_failed,

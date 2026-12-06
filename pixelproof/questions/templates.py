@@ -50,6 +50,7 @@ def format_question_text(
     spec: ChartSpec,
     question_type: QuestionType,
     answer_result: AnswerResult,
+    include_rule_hint: bool = False,
 ) -> str:
     """Generate an unambiguous natural-language question varied deterministically by seed."""
     rng = random.Random(spec.seed ^ 0x1B873593)
@@ -63,7 +64,9 @@ def format_question_text(
     entities = _plural_entity(entity)
 
     if spec.chart_type == ChartType.SCATTER:
-        return _format_scatter_question(rng, spec, question_type, answer_result)
+        return _format_scatter_question(
+            rng, spec, question_type, answer_result, include_rule_hint=include_rule_hint
+        )
 
     if question_type == QuestionType.VALUE_LOOKUP:
         if len(spec.series) > 1:
@@ -206,15 +209,20 @@ def format_question_text(
         return rng.choice(templates)
 
     if question_type == QuestionType.TREND_DIRECTION:
+        rule_suffix = (
+            " (rule: strictly increasing, strictly decreasing, peaks mid-series then declines, or mixed)"
+            if include_rule_hint
+            else ""
+        )
         if len(spec.series) > 1:
             templates = [
-                f"In the {series_name} series, which description best matches the overall trend from {cats[0]} to {cats[-1]}?",
-                f"Looking strictly at {series_name} from {cats[0]} to {cats[-1]}, how does the series move?",
+                f"In the {series_name} series, which description best matches the overall trend from {cats[0]} to {cats[-1]}{rule_suffix}?",
+                f"Looking strictly at {series_name} from {cats[0]} to {cats[-1]}, how does the series move{rule_suffix}?",
             ]
         else:
             templates = [
-                f"Which description best matches the overall trend from {cats[0]} to {cats[-1]}?",
-                f"Looking strictly at the plotted values from {cats[0]} to {cats[-1]}, how does the series move?",
+                f"Which description best matches the overall trend from {cats[0]} to {cats[-1]}{rule_suffix}?",
+                f"Looking strictly at the plotted values from {cats[0]} to {cats[-1]}, how does the series move{rule_suffix}?",
             ]
         return rng.choice(templates)
 
@@ -257,6 +265,7 @@ def _format_scatter_question(
     spec: ChartSpec,
     question_type: QuestionType,
     answer_result: AnswerResult,
+    include_rule_hint: bool = False,
 ) -> str:
     plan = answer_result.plan
     series_name = spec.series[plan.series_idx].name
@@ -281,6 +290,11 @@ def _format_scatter_question(
     if question_type == QuestionType.COUNT_ABOVE_THRESHOLD:
         thresh = int(plan.threshold) if abs(plan.threshold - round(plan.threshold)) < 1e-6 else round(plan.threshold, 2)
         return f"In the {series_name} series, how many points have a {spec.y_label} strictly greater than {thresh} {spec.units}?"
+    if include_rule_hint:
+        return (
+            f"In the {series_name} series, what is the overall correlation direction between {spec.x_label} "
+            f"and {spec.y_label} (Positive if normalized slope > 0.35, Negative if < -0.35, otherwise Mixed)?"
+        )
     return f"In the {series_name} series, what is the overall correlation direction between {spec.x_label} and {spec.y_label}?"
 
 

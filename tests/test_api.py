@@ -195,3 +195,59 @@ def test_grouped_failures_and_live_lab_transparency(small_dataset, monkeypatch) 
     r_503 = nk_client.post("/api/evaluate-one", json={"task_id": nk_tid})
     assert r_503.status_code == 503
     assert "gemini_api_key" in r_503.json()["detail"].lower()
+
+
+def test_live_lab_unique_ids_cache_headers_and_rule_hints(small_dataset) -> None:
+    import hashlib
+
+    from pixelproof.constants import ChartType, Difficulty, QuestionType
+    from pixelproof.generator.specs import generate_chart_spec
+    from pixelproof.questions.answers import compute_answer
+    from pixelproof.questions.templates import format_question_text
+
+    cfg, tasks, _ = small_dataset
+    app = create_app(cfg)
+    client = TestClient(app)
+
+    # Same seed across ALL 6 chart types must yield distinct task_ids, spec_hashes, image_urls, and PNG bytes
+    seen_ids: set[str] = set()
+    seen_hashes: set[str] = set()
+    seen_img_digests: set[str] = set()
+    for ct in ChartType:
+        res = client.post("/api/generate", json={"seed": 202699, "chart_type": ct.value})
+        assert res.status_code == 200
+        body = res.json()
+        tid = body["task"]["task_id"]
+        shash = body["spec_hash"]
+        img_url = body["image_url"]
+        assert tid.startswith("ep_")
+        assert f"?v={shash}" in img_url
+        assert tid not in seen_ids
+        assert shash not in seen_hashes
+        seen_ids.add(tid)
+        seen_hashes.add(shash)
+
+        r_img = client.get(img_url)
+        assert r_img.status_code == 200
+        assert "no-store" in r_img.headers["cache-control"].lower()
+        img_sha = hashlib.sha256(r_img.content).hexdigest()
+        assert img_sha not in seen_img_digests
+        seen_img_digests.add(img_sha)
+
+    # Same seed & chart type with different question types also yield distinct task_ids
+    r_q1 = client.post("/api/generate", json={"seed": 202699, "chart_type": "bar", "question_type": "value_lookup"})
+    r_q2 = client.post("/api/generate", json={"seed": 202699, "chart_type": "bar", "question_type": "difference"})
+    assert r_q1.json()["task"]["task_id"] != r_q2.json()["task"]["task_id"]
+
+    # Static dataset image retains max-age=86400 cache header
+    r_static = client.get(f"/api/tasks/{tasks[0].task_id}/image")
+    assert r_static.status_code == 200
+    assert "max-age=86400" in r_static.headers["cache-control"]
+
+    # Scatter correlation rule hint added only when include_rule_hint=True
+    sc_spec = generate_chart_spec(912345, ChartType.SCATTER, QuestionType.TREND_DIRECTION, Difficulty.MEDIUM)
+    sc_ans = compute_answer(sc_spec, QuestionType.TREND_DIRECTION)
+    q_default = format_question_text(sc_spec, QuestionType.TREND_DIRECTION, sc_ans)
+    q_live = format_question_text(sc_spec, QuestionType.TREND_DIRECTION, sc_ans, include_rule_hint=True)
+    assert "normalized slope > 0.35" not in q_default
+    assert "normalized slope > 0.35" in q_live

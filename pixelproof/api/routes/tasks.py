@@ -110,6 +110,17 @@ def get_task_image(request: Request, task_id: str) -> Response:
     if png_bytes is None:
         raise HTTPException(status_code=404, detail=f"Image for task '{task_id}' not found.")
 
+    is_ephemeral = task_id not in state.task_map and task_id in state.ephemeral_tasks
+    if is_ephemeral:
+        return Response(
+            content=png_bytes,
+            media_type="image/png",
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate",
+                "Pragma": "no-cache",
+            },
+        )
+
     etag = f'"{hashlib.sha256(png_bytes).hexdigest()[:16]}"'
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=304, headers={"ETag": etag})

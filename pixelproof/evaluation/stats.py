@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from datetime import UTC, datetime
 
 from pixelproof.config import AppConfig, get_config
@@ -39,6 +40,49 @@ def format_answer_with_choice(val: str | float | bool | None, choices: list[Choi
             if ch.label.upper() == norm:
                 return f"{ch.label} ({ch.text})"
     return str(val)
+
+
+_RE_JSON_ANSWER = re.compile(r'"answer"\s*:\s*("([^"\\]*(?:\\.[^"\\]*)*)"|true|false|null|-?\d+(?:\.\d+)?)', re.IGNORECASE)
+_RE_JSON_REASON = re.compile(r'"brief_reason"\s*:\s*"(.*)', re.IGNORECASE | re.DOTALL)
+
+
+def extract_answer_and_reason(
+    parsed_answer: str | float | bool | None,
+    raw_text: str,
+    choices: list[ChoiceOption],
+) -> tuple[str, str]:
+    """Extract clean display answer and plain brief_reason without mutating scoring state."""
+    reason = ""
+    raw = (raw_text or "").strip()
+    if raw:
+        cleaned_raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE | re.DOTALL).strip()
+        try:
+            obj = json.loads(cleaned_raw)
+            if isinstance(obj, dict) and isinstance(obj.get("brief_reason"), str):
+                reason = obj["brief_reason"]
+        except Exception:
+            m_r = _RE_JSON_REASON.search(cleaned_raw)
+            if m_r:
+                tail = m_r.group(1)
+                tail = re.sub(r'"\s*\}\s*$', "", tail).replace('\\"', '"')
+                reason = tail
+            elif len(cleaned_raw) > 80 or parsed_answer is None:
+                reason = cleaned_raw
+
+    # Avoid dumping raw JSON blobs into the short answer slot
+    clean_parsed: str | float | bool | None = parsed_answer
+    if isinstance(clean_parsed, str) and (
+        clean_parsed.lstrip().startswith("{") or len(clean_parsed) > 120
+    ):
+        m_a = _RE_JSON_ANSWER.search(clean_parsed) or _RE_JSON_ANSWER.search(raw)
+        if m_a:
+            token = m_a.group(2) if m_a.group(2) is not None else m_a.group(1)
+            clean_parsed = token.replace('\\"', '"')
+        elif len(clean_parsed) > 80:
+            clean_parsed = clean_parsed[:77].rstrip() + "..."
+
+    reason_plain = re.sub(r"\s+", " ", reason).strip()
+    return format_answer_with_choice(clean_parsed, choices), reason_plain
 
 
 def wilson_ci(correct: int, total: int, z: float = WILSON_Z_95) -> tuple[float, float]:
@@ -436,11 +480,17 @@ def _find_model_disagreements(
             "choices": [ch.model_dump() for ch in t.choices],
             "reference_answer": t.reference_answer,
             "reference_answer_text": format_answer_with_choice(t.reference_answer, t.choices),
+            "rationale": t.rationale,
             "image_url": f"/api/tasks/{tid}/image",
             "predictions": {
                 m_name: {
                     "parsed_answer": rec.parsed_answer,
-                    "parsed_answer_text": format_answer_with_choice(rec.parsed_answer, t.choices),
+                    "parsed_answer_text": extract_answer_and_reason(
+                        rec.parsed_answer, rec.raw_text, t.choices
+                    )[0],
+                    "brief_reason": extract_answer_and_reason(
+                        rec.parsed_answer, rec.raw_text, t.choices
+                    )[1],
                     "is_correct": rec.is_correct,
                     "parse_failed": rec.parse_failed,
                     "latency_ms": rec.latency_ms,
