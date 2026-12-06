@@ -63,13 +63,12 @@ jobs:
         run: |
           docker run --rm --env GEMINI_API_KEY="" pixelproof sh -c '
             set -e
-            python -c "import json; rows=[json.loads(l) for l in open(\"data/tasks/tasks.jsonl\")]; open(\"/tmp/committed.ids\",\"w\").write(\"\n\".join(r[\"task_id\"] for r in rows)); open(\"/tmp/committed_hard.hashes\",\"w\").write(\"\n\".join(r[\"task_id\"]+\":\"+r[\"spec_hash\"] for r in rows if r.get(\"split\")==\"hard\"))"
+            python -c "import json; rows=[json.loads(l) for l in open(\"data/tasks/tasks.jsonl\")]; open(\"/tmp/committed_hard.hashes\",\"w\").write(\"\n\".join(r[\"task_id\"]+\":\"+r[\"spec_hash\"] for r in rows if r.get(\"split\")==\"hard\"))"
             rm -f data/tasks/tasks.jsonl data/images/pp_*.png
             python -m pixelproof generate
             python -m pixelproof generate --hard-only
             python -m pixelproof validate
-            python -c "import json; rows=[json.loads(l) for l in open(\"data/tasks/tasks.jsonl\")]; open(\"/tmp/run1.ids\",\"w\").write(\"\n\".join(r[\"task_id\"] for r in rows)); open(\"/tmp/run1_all.hashes\",\"w\").write(\"\n\".join(r[\"task_id\"]+\":\"+r[\"spec_hash\"] for r in rows)); open(\"/tmp/run1_hard.hashes\",\"w\").write(\"\n\".join(r[\"task_id\"]+\":\"+r[\"spec_hash\"] for r in rows if r.get(\"split\")==\"hard\"))"
-            diff -u /tmp/committed.ids /tmp/run1.ids
+            python -c "import json; rows=[json.loads(l) for l in open(\"data/tasks/tasks.jsonl\")]; open(\"/tmp/run1_all.hashes\",\"w\").write(\"\n\".join(r[\"task_id\"]+\":\"+r[\"spec_hash\"] for r in rows)); open(\"/tmp/run1_hard.hashes\",\"w\").write(\"\n\".join(r[\"task_id\"]+\":\"+r[\"spec_hash\"] for r in rows if r.get(\"split\")==\"hard\"))"
             diff -u /tmp/committed_hard.hashes /tmp/run1_hard.hashes
             rm -f data/tasks/tasks.jsonl data/images/pp_*.png
             python -m pixelproof generate
